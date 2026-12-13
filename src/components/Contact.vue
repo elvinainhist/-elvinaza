@@ -157,7 +157,7 @@ const bannerFilter = computed(() =>
         <div class="contact__door reveal" v-reveal :style="{ '--door-filter': doorFilter }">
           <div class="contact__glass">
             <a
-              href="https://www.linkedin.com/in/elvina-zakharova-25a563173?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+              href="https://www.linkedin.com/in/elvina-zakharova-25a563173"
               target="_blank"
               rel="noopener"
               class="contact__link"
@@ -204,7 +204,7 @@ const bannerFilter = computed(() =>
             <div class="contact__mobile-glass">
               <div class="contact__mobile-links">
                 <a
-                  href="https://www.linkedin.com/in/elvina-zakharova-25a563173?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+                  href="https://www.linkedin.com/in/elvina-zakharova-25a563173"
                   target="_blank"
                   rel="noopener"
                   class="contact__mobile-link"
@@ -288,6 +288,12 @@ const bannerFilter = computed(() =>
   width: 100%;
   max-width: 1280px;
   aspect-ratio: 1280 / 763;
+  /* Without this the frame never got shorter than the stage's raw 763px
+     layout box (transform: scale doesn't shrink layout), so below 1280px
+     wide the scaled-down door and cloud floated above a band of empty
+     page. min-height: 0 lets the aspect-ratio height win while the frame
+     stays unclipped. */
+  min-height: 0;
   margin: 0 auto;
   /* Not clipped: the door frame's warp needs room to bleed past the stage
      edge on every side. .contact__banner is sized to its own visible

@@ -165,7 +165,7 @@ const section3Dots = [
           v-reveal
           style="left: 656px; top: 799px; width: 256px"
         >
-          Перестроила главный экран приложения для&nbsp;сотрудников ПВЗ. MAU&nbsp;12&nbsp;тыс.
+          Перестроила главный экран приложения для&nbsp;сотрудников ПВЗ. MAU&nbsp;12&nbsp;тыс
         </p>
         <p
           class="metric__desc metric__desc--standalone reveal reveal--delay-2"
@@ -239,7 +239,7 @@ const section3Dots = [
         </div>
         <div class="metric reveal reveal--delay-2" v-reveal style="left: 656px; top: 1578px; width: 225px">
           <p class="metric__number" style="color: #5bc6f5" v-count-up>+25%</p>
-          <p class="metric__desc">Прирост заказов от&nbsp;недели к&nbsp;недели с&nbsp;момента запуска</p>
+          <p class="metric__desc">Прирост заказов от&nbsp;недели к&nbsp;неделе с&nbsp;момента запуска</p>
         </div>
         <div class="metric reveal reveal--delay-3" v-reveal style="left: 944px; top: 1578px; width: 206px">
           <p class="metric__number" style="color: #5bc6f5" v-count-up>19&nbsp;млн</p>
@@ -286,7 +286,7 @@ const section3Dots = [
           <p class="results__mobile-metric-desc">Ускорила подключение CDEK&nbsp;ID для&nbsp;сотрудников ПВЗ</p>
         </div>
         <p class="results__mobile-metric-desc results__mobile-metric-desc--standalone">
-          Перестроила главный экран приложения для&nbsp;сотрудников ПВЗ. MAU&nbsp;12&nbsp;тыс.
+          Перестроила главный экран приложения для&nbsp;сотрудников ПВЗ. MAU&nbsp;12&nbsp;тыс
         </p>
         <p class="results__mobile-metric-desc results__mobile-metric-desc--standalone">
           Вместе с&nbsp;дизайн-лидом разрабатывала гайдлайны для&nbsp;команды
@@ -316,7 +316,7 @@ const section3Dots = [
 
         <div class="results__mobile-metric">
           <p class="results__mobile-metric-number" style="color: #5bc6f5" v-count-up>+25%</p>
-          <p class="results__mobile-metric-desc">Прирост заказов от&nbsp;недели к&nbsp;недели с&nbsp;момента запуска</p>
+          <p class="results__mobile-metric-desc">Прирост заказов от&nbsp;недели к&nbsp;неделе с&nbsp;момента запуска</p>
         </div>
         <div class="results__mobile-metric">
           <p class="results__mobile-metric-number" style="color: #5bc6f5" v-count-up>19&nbsp;млн</p>
@@ -524,7 +524,69 @@ p.results__heading-desc {
   }
 
   .results__mobile-block + .results__mobile-block {
-    margin-top: 40px;
+    margin-top: 64px;
+  }
+
+  /* Как в версии с лесом: у каждой компании — пунктирный стебель цвета её цифр,
+     результаты сидят на нём точками. Горизонтальные разделители больше не нужны. */
+  .results__mobile-block:nth-of-type(1) { --stem: #c879d3; }
+  .results__mobile-block:nth-of-type(2) { --stem: #c4ee7f; }
+  .results__mobile-block:nth-of-type(3) { --stem: #5bc6f5; }
+
+  .results__mobile-metric,
+  .results__mobile-metric-desc--standalone {
+    position: relative;
+    padding-left: 28px;
+  }
+
+  .results__mobile-metric::before,
+  .results__mobile-metric-desc--standalone::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 14px;
+    bottom: -38px;
+    width: 5px;
+    opacity: 0.7;
+    background: radial-gradient(circle at 50% 50%, var(--stem) 1.5px, transparent 2px) 0 0 / 5px 9px repeat-y;
+    animation: results-stem-flow 5s linear infinite;
+  }
+
+  .results__mobile-metric:has(+ .results__mobile-divider)::before,
+  .results__mobile-metric-desc--standalone:has(+ .results__mobile-divider)::before,
+  .results__mobile-metric:last-child::before {
+    bottom: auto;
+    height: 46px;
+    -webkit-mask: linear-gradient(#000, transparent);
+    mask: linear-gradient(#000, transparent);
+  }
+
+  .results__mobile-metric::after,
+  .results__mobile-metric-desc--standalone::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--stem);
+    box-shadow: 0 0 0 4px #0e0e0e;
+  }
+
+  .results__mobile-metric-desc--standalone::after {
+    top: 5px;
+    background: #0e0e0e;
+    box-shadow: 0 0 0 4px #0e0e0e, inset 0 0 0 1.5px var(--stem);
+  }
+
+  @keyframes results-stem-flow {
+    to { background-position: 0 -45px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .results__mobile-metric::before,
+    .results__mobile-metric-desc--standalone::before { animation: none; }
   }
 
   .results__mobile-heading {
@@ -570,16 +632,13 @@ p.results__heading-desc {
   }
 
   .results__mobile-flow-desc {
-    margin: 16px 0 0;
+    margin: 24px 0 0;
     font-size: 20px;
     line-height: normal;
   }
 
   .results__mobile-divider {
-    display: block;
-    width: 100%;
-    height: 1px;
-    margin-top: 16px;
+    display: none;
   }
 }
 </style>
