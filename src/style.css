@@ -84,3 +84,9 @@ body {
 body.scroll-ripple-active .scroll-ripple {
   filter: url(#scroll-ripple-filter);
 }
+
+/* мобильный Chrome умеет сам увеличивать текст — держим размеры как в макете */
+html, body > * {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
