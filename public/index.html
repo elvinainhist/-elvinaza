@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Эльвина Захарова — Senior Product Designer</title>
+<meta name="claude:search" content="Портфолио продуктового дизайнера Эльвины Захаровой. Сайт-прогулка: прокрутка ведёт через ночной лес из светящихся точек к проектам, результатам и контактам; есть вторая версия без прогулки — обычная страница-портфолио. Тёмный фон, узкая антиква и моноширинный шрифт.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE  quiet, confident, a little mysterious
+   IDEA   her current portfolio (black, huge Helvetica caps, photo, scribble) laid over a real 3D forest you walk through
+   COLOUR deep-blue moonlit night forest with a warm-lit cabin, white type, metric colours from the portfolio (pink, lime, sky blue), pale-blue password sheet
+   TYPE   Helvetica Neue 700 caps for titles, Helvetica Neue for text — as on the current site
+   LAYOUT fixed 3D scene; header bar; hero stage as on the site; projects, results and contacts appear along the path */
+/* Literata (TypeTogether, OFL 1.1) — заголовки, с кириллицей. IBM Plex Mono (IBM, OFL 1.1) — подписи.
+   Оба лежат файлами рядом, снаружи ничего не грузится. */
+@font-face{font-family:'Noto Serif';src:url(fonts/noto-serif-latin.woff2) format('woff2');font-weight:100 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Noto Serif';src:url(fonts/noto-serif-cyrillic.woff2) format('woff2');font-weight:100 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/ibm-plex-mono-cyrillic-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');font-weight:500 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/ibm-plex-mono-cyrillic-500-normal.woff2) format('woff2');font-weight:500 700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:dark;--bg:#060814;--ink:#fff;--dim:rgba(255,255,255,.78);--line:rgba(255,255,255,.4);--warm:#ffb46a;
+  --f:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --fh:'Noto Serif',Georgia,'Times New Roman',serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 var(--f);text-transform:uppercase;overflow-x:clip;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+/* 3D-сцена стоит на месте, страница скроллится по пустому блоку #track */
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;background:#0e1226}
+#stage:active{cursor:grabbing}
+.shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 100% at 50% 40%,rgba(6,8,20,0) 55%,rgba(6,8,20,.5) 100%)}
+#track{height:900vh}
+/* загрузка: число и лента точек, которые зажигаются по мере готовности леса */
+#load{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:26px;background:#060814;color:#fff;transition:opacity 2.4s cubic-bezier(.45,0,.2,1)}
+#load.off>*{opacity:0;transition:opacity .7s ease}
+#load.off{opacity:0;pointer-events:none}
+#loadn{font-family:var(--fh);font-stretch:62.5%;font-size:clamp(64px,10vw,140px);line-height:1;font-variant-numeric:tabular-nums}
+#loaddots{display:flex;gap:6px}
+#loaddots i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.16);transition:background-color .3s ease,transform .3s ease}
+#loaddots i.on{background:#fff;transform:scale(1.6)}
+
+/* кнопка звука в правом нижнем углу */
+
+/* плёночное зерно поверх леса — мягкость как на фотографии */
+#toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translateX(-50%);padding:10px 16px;border:1px solid #0e0e0e;background:#fff;color:#0e0e0e;font-size:14px;text-transform:none;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+/* вторая версия сайта — прежнее портфолио целиком, во весь экран; и кнопка, которая переключает версии */
+#classic{position:fixed;inset:0;z-index:40;width:100%;height:100%;border:0;background:#0e0e0e;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s .55s}
+html.calm #classic{opacity:1;visibility:visible;transition:opacity .55s ease}
+html.calm{overflow:hidden}
+.ver{position:fixed;right:max(20px,6.25vw);bottom:max(24px,4vh);z-index:45;display:flex;align-items:center;gap:10px;padding:8px 0 8px 8px;border:0;background:none;color:#fff;
+  font:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;cursor:pointer;opacity:.62;transition:opacity .3s,color .3s}
+.ver:hover,.ver:focus-visible{opacity:1}
+.ver__sw{position:relative;flex:none;width:30px;height:16px;border:1px solid currentColor}
+.ver__sw i{position:absolute;left:2px;top:2px;width:10px;height:10px;border:1px solid currentColor;transition:transform .3s cubic-bezier(.4,0,.2,1),background-color .3s}
+[aria-checked="true"]>.ver__sw i{transform:translateX(14px);background:currentColor}
+.ver.onwork{color:#0e0e0e}
+html.nogl .ver,html.nogl #verm{display:none!important}
+html.calm .ver{color:#fff;mix-blend-mode:difference}      /* прежняя версия то тёмная, то белая — подпись сама уходит в контраст */
+.ver[disabled]{cursor:progress}
+body:not(.ready) .ver{opacity:0;pointer-events:none}
+html.calm body .ver{opacity:.62;pointer-events:auto}
+html.calm body .ver:hover{opacity:1}
+/* шапка одна на обе версии: над прежней она тёмная, как была у неё самой */
+html.calm .site-header{z-index:46;opacity:1!important;pointer-events:auto;background:#0e0e0e;color:#fff;border-bottom-color:#fff}
+html.calm .site-header a,html.calm .site-header__name{color:#fff}
+html.calm .site-header a.site-header__cv{background:#fff;color:#0e0e0e}
+html.calm .site-header a.on{text-decoration:none}
+html.calm .site-header__burger i{background:#fff}
+html.calm .site-header.menu,html.calm .site-header.menu .site-header__menu{background:#0e0e0e}
+html.calm.classic-modal .site-header,html.calm.classic-modal body .ver{opacity:0!important;pointer-events:none}
+#grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+
+/* проекты и результаты: отдельный тёмный лист поверх леса — раскладка и типографика текущего сайта */
+#work{position:fixed;inset:0;z-index:4;overflow:hidden;background:#fff;color:#0e0e0e;opacity:0;visibility:hidden;pointer-events:none;will-change:opacity}
+#work.on{visibility:visible}
+#work.full{pointer-events:auto}
+.work__in{position:absolute;left:0;right:0;top:0;padding:clamp(84px,13vh,150px) 0 9vh;will-change:transform}
+.w-sec{width:100%;max-width:1280px;margin:0 auto;padding:0 max(20px,6.25vw)}
+.w-sec + .w-sec{margin-top:clamp(84px,15vh,200px)}
+.w-title{margin:0;font-family:var(--fh);font-stretch:62.5%;font-size:clamp(38px,7.5vw,96px);font-weight:400;line-height:1.05}
+
+/* шапка — как на текущем сайте */
+.site-header{position:fixed;top:0;left:0;width:100%;z-index:10;display:flex;justify-content:space-between;align-items:stretch;
+  padding:env(safe-area-inset-top) max(20px,6.25vw) 0;border-bottom:1px solid #fff;font-size:16px;text-transform:uppercase;white-space:nowrap;transition:background-color .4s,opacity .5s}
+.site-header.gone{opacity:0;pointer-events:none}
+.site-header.onwork{background:#fff;color:#0e0e0e;border-bottom-color:#0e0e0e}
+.site-header.onwork a{color:#0e0e0e}
+.site-header.onwork a.site-header__cv{background:#0e0e0e;color:#fff}
+.site-header.onwork .site-header__burger i{background:#0e0e0e}
+.site-header__name{justify-self:start;text-align:left;margin:0;padding:14px 14px 14px 0;border:0;background:none;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.site-header__nav{display:flex}
+.site-header a.on{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}      /* подчёркнут раздел, где ты сейчас */
+.site-header__social{display:flex}
+.site-header a{display:block;padding:14px;color:#fff;text-decoration:none}
+.site-header a:focus-visible,.contacts a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.proj:focus-visible{outline:2px solid #0e0e0e;outline-offset:4px}
+.site-header a.site-header__cv{display:flex;justify-self:end;align-items:center;gap:10px;padding:14px 16px 14px 14px;background:#fff;color:#0e0e0e}
+.site-header__burger,.site-header__menu{display:none}
+
+/* первый экран: сцена 1280×800 с теми же местами, что на сайте */
+/* первый экран: позиционирование небольшим блоком в левом нижнем углу, лес остаётся главным */
+.hero{position:fixed;left:max(20px,6.25vw);right:max(20px,6.25vw);bottom:max(36px,6vh);pointer-events:none;color:#fff}
+.hero h1{margin:0;font-family:var(--fh);font-stretch:62.5%;font-size:clamp(40px,6.7vw,98px);font-weight:400;line-height:.86;letter-spacing:-.01em}
+.hero h1 span{display:block}
+br.m{display:none}
+.hero>*{opacity:0;transform:translateY(16px);transition:opacity 1.4s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
+body.ready .hero>*{opacity:1;transform:none}
+body.ready .hero h1{transition-delay:.9s}body.ready .hero__intro{transition-delay:1.25s}body.ready .hero__stats{transition-delay:1.55s}
+body:not(.ready) .site-header{opacity:0}
+.site-header{transition:background-color .4s,opacity 1.2s}
+.hero h1 span:nth-child(2){margin-left:12.5%}
+.hero__intro{margin:clamp(18px,3.4vh,44px) 0 0;max-width:none;font-size:clamp(13px,calc(1.65vw - 8px),16px);line-height:1.3;text-wrap:nowrap}
+.hero__stats{margin:calc(clamp(18px,3.2vh,42px) + 32px) 0 0;padding:0;list-style:none;display:flex;gap:var(--sg);--sg:clamp(20px,2.8vw,40px);font-size:clamp(12px,.95vw,14px);line-height:1.3;text-wrap:balance}
+.hero__stats li{display:flex;align-items:center;gap:clamp(10px,1.25vw,18px);white-space:nowrap}
+.hero__stats b{position:relative;top:-.036em;font-family:var(--fh);font-stretch:62.5%;font-size:clamp(34px,4.4vw,80px);font-weight:400;line-height:1}
+
+/* остановки на тропе: всё собрано в нижней части экрана, небольшими блоками, белым текстом — середина кадра остаётся лесу */
+.stop{position:fixed;left:50%;bottom:max(36px,6vh);transform:translateX(-50%);width:min(1120px,calc(100vw - 2 * max(20px,6.25vw)));opacity:0;pointer-events:none;color:#fff}
+.stop.on{pointer-events:auto}
+.stop h2{margin:0;font-size:15px;font-weight:700;line-height:1.2;text-transform:uppercase}
+.stop p{margin:0}
+.stop h2,.stop p,.label{text-shadow:0 0 8px rgba(6,8,20,.95),0 0 2px rgba(6,8,20,.9)}
+.label{margin:0 0 14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+
+/* проекты: сцена 1121 пиксель с теми же координатами, что на текущем сайте, масштабируется под ширину */
+.prj__frame{width:100%;overflow:hidden;aspect-ratio:1121/2012;margin-top:clamp(30px,5vw,64px)}
+.prj__stage{position:relative;width:1121px;height:2012px;transform-origin:top left}
+.prj__stage .proj{position:absolute}
+.proj{cursor:pointer}
+.proj__img{position:relative;height:400px;overflow:hidden;margin-bottom:40px}
+.proj__img img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
+.proj__info{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.proj__text{display:flex;flex-direction:column;gap:16px}
+.proj h2{margin:0;font-family:var(--fh);font-stretch:62.5%;font-size:32px;font-weight:600;line-height:1.05}
+.proj p{margin:0;font-size:16px;line-height:1.3}
+.tags{display:flex;align-items:center;flex:none;margin:0;padding:0;list-style:none}
+.tags li{padding:4px 12px 5px;border:1px solid #0e0e0e;border-left:none;font-size:16px;line-height:normal;white-space:nowrap}
+.tags li:first-child{border-left:1px solid #0e0e0e}
+.prj__mob{display:none}
+
+/* результаты: раскладка один в один с текущим сайтом — сцена 1120 пикселей, которая масштабируется под ширину */
+.res__frame{width:100%;overflow:hidden;aspect-ratio:1120/1845;margin-top:clamp(30px,5vw,64px)}
+.res__stage{position:relative;width:1120px;height:1845px;transform-origin:top left}
+.res__stage .met,.res__stage .res__head{position:absolute;display:flex;flex-direction:column;gap:16px}
+.res__stage .met{gap:8px}
+.res__stage .met,.res__stage .met__d.solo,.res__stage .res__desc{z-index:1}
+.res__stage .met__d{background:#fff;box-shadow:0 0 0 5px #fff}
+.res__stage h2{margin:0;font-family:var(--fh);font-stretch:62.5%;font-size:32px;font-weight:600;line-height:1.05}
+.res__stage h2.solo{position:absolute;white-space:nowrap}
+.res__head p,.res__desc{margin:0;font-size:16px;line-height:1.3}
+.res__desc{text-transform:none;letter-spacing:-.045em;word-spacing:-.12em}
+p.res__desc{position:absolute}
+.met__n{margin:0;font-family:var(--fh);font-stretch:62.5%;font-size:26px;font-weight:400;font-style:normal;line-height:1.05;white-space:nowrap}
+.proj h2,.proj p,.met__d,.res__desc,.res__head p,.res__mob p{text-wrap:balance}
+.nw{white-space:nowrap}
+.met__d{margin:0;font-size:16px;line-height:1.3;text-transform:none;letter-spacing:-.045em;word-spacing:-.12em}
+p.met__d.solo{position:absolute}
+@keyframes stemflow{to{background-position:0 -45px}}
+@keyframes dotf{from{transform:translate(-3.5px,-5px);opacity:.55}to{transform:translate(3.5px,5px);opacity:1}}
+@keyframes starf{from{opacity:.5;transform:translate(-1.5px,-2px) scale(.9)}to{opacity:1;transform:translate(1.5px,2px) scale(1.1)}}
+/* травинки: кривые из твоего проекта, выложенные кружочками — их качает, как от ветерка */
+.stem{position:absolute;pointer-events:none}
+.stem i{position:absolute;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:currentColor;animation:dotf 2.6s ease-in-out infinite alternate}
+.res__mob{display:none}
+
+
+/* контакты в небе */
+/* контакты в небе — созвездие: звёзды как золотые огоньки в лесу, только серебряные */
+.constel{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.constel polygon,.constel polyline{fill:none;stroke:rgba(255,255,255,.26);stroke-width:.11;stroke-linejoin:round;stroke-linecap:round}
+.contacts{display:block;top:calc(50% + 23px);bottom:auto;left:50%;width:min(1080px,92vw);aspect-ratio:100/56;transform:translate(-50%,-50%)}
+.contacts a,.contacts button{position:absolute;left:var(--x);top:var(--y);width:0;height:0;color:#fff;font:inherit;font-size:18px;letter-spacing:.02em;text-decoration:none;border:0;background:none;padding:0;cursor:pointer}
+.contacts a i,.contacts button i{position:absolute;left:0;top:0;width:var(--s,18px);height:var(--s,18px);border-radius:50%;animation:starf 3s ease-in-out infinite alternate;
+  margin:calc(var(--s,18px) / -2) 0 0 calc(var(--s,18px) / -2);mix-blend-mode:screen;
+  background:radial-gradient(circle,#fff 0,rgba(244,249,255,.6) 15%,rgba(214,230,255,.25) 30%,rgba(205,224,255,.13) 45%,rgba(200,220,255,.04) 65%,rgba(200,220,255,0) 85%)}
+.contacts a span,.contacts button span{position:absolute;left:50%;top:18px;transform:translateX(-50%);padding:4px 10px;white-space:nowrap}
+.contacts a.up span{top:auto;bottom:18px}
+#toprojects,#toprojects span{text-transform:uppercase}
+.contacts a,.contacts button,.contacts span{font-weight:400}
+.contacts a:hover i{animation-play-state:paused;opacity:1}
+.contacts b{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.85);animation:starf 4.4s ease-in-out infinite alternate}
+
+
+@media (max-width:767px){
+  .site-header{display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top) 20px 0;min-height:44px}
+  .site-header__name{padding:0}
+  .site-header__nav,.site-header__social,.site-header>.site-header__cv{display:none!important}
+  .site-header__burger{display:block;position:relative;width:44px;height:44px;margin-right:-6px;border:0;background:transparent;cursor:pointer}
+  .site-header__burger i{position:absolute;left:6px;width:32px;height:1px;background:#fff;top:14px;transition:transform .25s,opacity .25s}
+  .site-header__burger i:nth-child(2){top:22px}.site-header__burger i:nth-child(3){top:30px}
+  .site-header.menu .site-header__burger i:nth-child(1){transform:translateY(8px) rotate(45deg)}
+  .site-header.menu .site-header__burger i:nth-child(2){opacity:0}
+  .site-header.menu .site-header__burger i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+  /* открытое меню: шапка и фон — ночное небо сайта, на любом экране */
+  .site-header.menu{background:#141938;color:#fff;border-bottom-color:#fff}
+  .site-header.menu .site-header__burger i{background:#fff}
+  .site-header.menu .site-header__menu{display:flex;position:fixed;left:0;right:0;top:calc(45px + env(safe-area-inset-top));bottom:0;flex-direction:column;justify-content:center;gap:2px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,#141938 0%,#1b2048 48%,#2a2f62 100%);text-align:center}
+  .site-header.menu .site-header__menu a{padding:15px;color:#fff;font-size:20px}
+  .site-header.menu .site-header__menu a:first-child{margin-top:auto}
+  .site-header.menu .site-header__menu a[data-go]{margin-bottom:32px}
+  .site-header.menu .site-header__menu a.site-header__cv{justify-content:center;margin-top:auto;padding:17px;background:#fff;color:#0e0e0e;font-size:16px}
+  html.menuopen{overflow:hidden}
+  .ver{display:none}
+  .site-header.menu .site-header__menu button.site-header__ver{display:block;margin:32px auto 0;padding:15px;border:0;background:none;color:#fff;font:inherit;font-size:20px;text-transform:uppercase;cursor:pointer}
+  .site-header.gone{opacity:1;pointer-events:auto}      /* на телефоне шапка остаётся и в конце */
+  /* телефон. шрифты: раздел 40 · название и цифра 24 · подпись капсом 13 · описание 15 · тег 12
+     отступы: 8 · 12 · 16 · 24 · 56 */
+  /* первый экран: заголовок и подпись наверху, цифры внизу */
+  .hero{top:calc(45px + env(safe-area-inset-top) + 28px);bottom:24px;display:flex;flex-direction:column}
+  .hero h1{font-size:min(19.5vw,78px);line-height:.88}
+  .hero__intro{margin-top:18px;font-size:min(3.3vw,13px)}
+  .hero__stats{flex-direction:column;gap:14px;margin-top:auto;font-size:13px}
+  .hero__stats li{max-width:none;gap:14px}
+  .hero__stats b{top:-.02em;width:24px;font-size:40px}
+  br.d{display:none}br.m{display:inline}
+  .stop{bottom:24px}
+  /* проекты и результаты на телефоне — одна система.
+     шрифты: раздел 48 · название блока 28 · цифра 22 · подпись капсом 13 · описание 15 · тег 12
+     отступы, от внутренних к внешним: цифра→описание 6 · название→подпись 10 · подпись→теги 16 · картинка→название 20 ·
+     между результатами одной компании 28 · заголовок раздела→первый блок 32 · между проектами и между компаниями 72 · между разделами 120 */
+  .work__in{padding:92px 0 16vh}
+  .w-sec + .w-sec{margin-top:120px}
+  .w-title{font-size:48px;line-height:1}
+  .prj__frame{display:none}
+  .prj__mob{display:grid;gap:72px;margin-top:32px}
+  .prj__mob .proj__img{height:auto;margin-bottom:20px}
+  .prj__mob .proj__img img{height:auto;aspect-ratio:1/1}
+  .prj__mob .proj__info{flex-direction:column;gap:16px}
+  .prj__mob .proj__text{gap:10px;width:auto!important}
+  .prj__mob .proj h2{font-size:28px;line-height:1.05}
+  .prj__mob .proj p{font-size:13px;line-height:1.35;width:auto!important}
+  .prj__mob .tags li{padding:3px 8px 4px;font-size:12px}
+  .res__frame{display:none}
+  .res__mob{display:grid;gap:72px;margin-top:32px}
+  .res__mob section{display:grid;gap:28px}
+  .res__mob h2{margin:0;font-family:var(--fh);font-stretch:62.5%;font-size:28px;font-weight:600;line-height:1.05}
+  .res__mob h2 + p{margin:10px 0 0;font-size:13px;font-weight:500;line-height:1.35}
+  .res__mob .met__n{font-size:22px;line-height:1.05}
+  .res__mob .met__d{font-size:15px;line-height:1.4;margin-top:6px}
+  /* у каждой компании — свой пунктирный стебель цвета её цифр: результаты сидят на нём, как на десктопе тянутся к стеблям */
+  .res__mob section:nth-child(1){--c:#a63fb5}.res__mob section:nth-child(2){--c:#6f9f22}.res__mob section:nth-child(3){--c:#1a93c9}
+  .res__mob section>div+div{position:relative;padding-left:28px}
+  .res__mob section>div+div::before{content:'';position:absolute;left:2px;top:14px;bottom:-42px;width:5px;opacity:.6;
+    background:radial-gradient(circle at 50% 50%,var(--c) 1.5px,transparent 2px) 0 0/5px 9px repeat-y;animation:stemflow 5s linear infinite}
+  .res__mob section>div:last-child::before{bottom:auto;height:46px;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+  .res__mob section>div+div::after{content:'';position:absolute;left:0;top:7px;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #fff}
+  .res__mob section>div+div:not(:has(.met__n))::after{top:6px;background:#fff;box-shadow:0 0 0 4px #fff,inset 0 0 0 1.5px var(--c)}
+  .res__mob section>div+div:not(:has(.met__n)) .met__d{margin-top:0}
+  /* контакты на телефоне — просто список, без звёзд и без возврата к проектам */
+  .contacts{left:0;top:0;bottom:0;width:100%;aspect-ratio:auto;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:60px 20px 24px}
+  .contacts .constel,.contacts>b,.contacts i,#toprojects,.contacts a[href$=".pdf"]{display:none}
+  .contacts a{position:static;width:auto;height:auto;display:flex;align-items:center;justify-content:center;min-width:240px;min-height:54px;padding:0 20px;font-size:20px}
+  .contacts a span,.contacts a.up span{position:static;transform:none;padding:0}
+}
+/* планшет: сцена на 1120 пикселей сжалась бы до нечитаемых 10 пикселей, поэтому здесь колонки, как на телефоне, но в сетке */
+@media (min-width:768px) and (max-width:1023px){
+  .site-header{font-size:14px}
+  .site-header a{padding:15px 9px}
+  .site-header a.site-header__cv{padding:15px 12px}
+  .prj__frame,.res__frame{display:none}
+  .prj__mob{display:grid;grid-template-columns:1fr 1fr;gap:56px 32px;margin-top:40px}
+  .prj__mob .proj__img{height:auto;margin-bottom:20px}
+  .prj__mob .proj__img img{height:auto;aspect-ratio:1/1}
+  .prj__mob .proj__info{flex-direction:column;gap:14px}
+  .prj__mob .proj__text{gap:16px;width:auto!important}
+  .prj__mob .proj h2{font-size:26px}
+  .prj__mob .proj p{font-size:15px;width:auto!important}
+  .prj__mob .tags li{padding:3px 10px 4px;font-size:14px}
+  .res__mob{display:grid;gap:72px;margin-top:40px}
+  .res__mob section{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 32px}
+  .res__mob section>div:first-child{grid-column:1/-1}
+  .res__mob h2{margin:0;font-family:var(--fh);font-stretch:62.5%;font-size:26px;font-weight:600;line-height:1.05}
+  .res__mob h2 + p{margin:16px 0 0;font-size:15px}
+  .res__mob .met__n{font-size:21px}
+  .res__mob .met__d{font-size:15px;margin-top:8px}
+}
+
+/* шторка с паролем — стили из PasswordModal.vue; фон за ней — затемнённый лес */
+.password-modal{position:fixed;inset:0;height:100dvh;z-index:1000;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto}
+.password-modal[hidden]{display:none}
+.password-modal__backdrop{position:fixed;inset:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><g fill='%23ffffff'><circle cx='167' cy='79' r='1' opacity='.8'/><circle cx='26' cy='39' r='1.3' opacity='.3'/><circle cx='189' cy='300' r='.8' opacity='.7'/><circle cx='111' cy='21' r='.8' opacity='.6'/><circle cx='216' cy='37' r='.8' opacity='.3'/><circle cx='284' cy='219' r='.8' opacity='.9'/><circle cx='291' cy='65' r='.8' opacity='.8'/><circle cx='323' cy='300' r='.8' opacity='.7'/><circle cx='301' cy='205' r='.8' opacity='.4'/><circle cx='25' cy='287' r='.8' opacity='.5'/><circle cx='216' cy='75' r='1.3' opacity='.3'/><circle cx='294' cy='159' r='1.3' opacity='.9'/><circle cx='351' cy='94' r='.8' opacity='.7'/><circle cx='294' cy='329' r='.8' opacity='.5'/><circle cx='51' cy='282' r='1.3' opacity='.3'/><circle cx='290' cy='32' r='1.3' opacity='.4'/><circle cx='256' cy='350' r='1.3' opacity='.6'/><circle cx='162' cy='240' r='1.3' opacity='.6'/><circle cx='187' cy='155' r='.8' opacity='.9'/><circle cx='94' cy='359' r='.8' opacity='.3'/><circle cx='296' cy='155' r='1.3' opacity='.6'/><circle cx='177' cy='375' r='1' opacity='.5'/><circle cx='313' cy='39' r='.8' opacity='.7'/><circle cx='216' cy='86' r='1' opacity='.4'/><circle cx='252' cy='217' r='.8' opacity='.8'/><circle cx='41' cy='393' r='1.3' opacity='.7'/><circle cx='162' cy='176' r='1.3' opacity='.5'/><circle cx='306' cy='256' r='1.3' opacity='.9'/><circle cx='235' cy='37' r='.8' opacity='.5'/><circle cx='244' cy='358' r='1.3' opacity='.3'/><circle cx='33' cy='376' r='1.3' opacity='.5'/><circle cx='333' cy='297' r='1.3' opacity='.9'/><circle cx='230' cy='147' r='1.3' opacity='.6'/><circle cx='344' cy='179' r='.8' opacity='.6'/></g></svg>") repeat,linear-gradient(to bottom,#141938 0%,#1b2048 48%,#2a2f62 100%)}
+/* пока открыта шторка, лист с проектами уходит — за ней живое звёздное небо сайта */
+
+.password-modal__card{position:relative;width:100%;max-width:1120px;min-height:calc(100vh - 80px);margin-top:80px;border-radius:60px 60px 0 0;display:flex;flex-direction:column;font-family:var(--f);color:#0e0e0e;background:linear-gradient(to bottom,#bbd3ee,#c9dbed)}
+.password-modal__topbar{position:sticky;top:0;z-index:1;flex:0 0 auto;width:100%;height:120px;background:#bed4ee;border-radius:60px 60px 0 0}
+.password-modal__close{position:absolute;right:40px;top:40px;width:40px;height:40px;padding:0;border:none;background:transparent;cursor:pointer}
+.password-modal__close svg{display:block;width:100%;height:100%}
+.password-modal__body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 90px 120px}
+.password-modal__content{display:flex;flex-direction:column;align-items:center;gap:72px;width:100%;max-width:939px}
+.password-modal__title-block{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.password-modal__title{margin:0;font-size:96px;font-weight:700;line-height:1.15;text-transform:uppercase;text-align:center}
+.password-modal__subtitle{margin:0;font-size:24px;font-style:normal;text-align:center}
+.password-modal__input-block{display:flex;flex-direction:column;align-items:center;gap:52px}
+.password-modal__pill{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:544px;max-width:100%;height:80px;border:1px solid #0e0e0e}
+.password-modal__pill--error{border-color:#f22665}
+.password-modal__native-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;padding:0;cursor:text;font-size:16px;color:#0e0e0e}
+.password-modal__slot{display:inline-flex;align-items:center;justify-content:center;width:32px;height:52px}
+.password-modal__digit{font-weight:700;font-size:52px;color:#0e0e0e}
+.password-modal__dot{width:12px;height:12px;border-radius:50%;background:#0e0e0e}
+.password-modal__caret{width:2px;height:40px;background:#0e0e0e;animation:pm-caret 1s step-end infinite}
+@keyframes pm-caret{50%{opacity:0}}
+.password-modal__error{position:absolute;left:50%;top:85px;transform:translateX(-50%);width:544px;max-width:100%;margin:0;font-size:16px;text-align:center;color:#f22665}
+.password-modal__tip{margin:0;width:303px;max-width:100%;font-size:20px;line-height:1.2;text-align:center;white-space:nowrap}
+.password-modal__tip a{position:relative;color:inherit;text-decoration:none}
+.password-modal__tip a::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor}
+.password-modal__tip span{display:inline-block;margin-top:10px;font-size:14px;opacity:.7}
+.pm-in .password-modal__backdrop,.pm-out .password-modal__backdrop{transition:opacity .25s ease}
+.pm-from .password-modal__backdrop{opacity:0}
+.pm-in .password-modal__card{transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.pm-out .password-modal__card{transition:transform .25s ease-in}
+.pm-from .password-modal__card{transform:translateY(100%)}
+@media (max-width:767px){
+  .password-modal{display:block;overflow-y:visible}
+  .password-modal__card{position:fixed;left:0;right:0;top:64px;bottom:0;height:calc(100dvh - 64px);min-height:0;margin-top:0;border-radius:24px 24px 0 0}
+  .pm-in .password-modal__card{transition-duration:.2s}.pm-out .password-modal__card{transition-duration:.15s}
+  .password-modal__topbar{height:48px;border-radius:24px 24px 0 0}
+  .password-modal__close{right:4px;top:2px;width:44px;height:44px;padding:8px}
+  .password-modal__body{padding:24px 20px 52px}
+  .password-modal__content{gap:48px}
+  .password-modal__title{font-size:32px;line-height:36px}
+  .password-modal__subtitle{font-size:16px;font-style:normal}
+  .password-modal__input-block{width:100%;gap:48px}
+  .password-modal__tip{font-size:16px}
+  .password-modal__pill{width:100%;gap:14px}
+}
+</style>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <filter id="tw" x="-30%" y="-30%" width="160%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04 0.08" numOctaves="2" seed="5" result="n"/>
+    <feOffset id="two" in="n" dx="0" dy="0" result="ns"/>
+    <feDisplacementMap id="twd" in="SourceGraphic" in2="ns" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<canvas id="stage" aria-label="Прогулка по 3D-лесу"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<iframe id="classic" title="Версия портфолио без леса" tabindex="-1"></iframe>
+<button type="button" id="ver" class="ver" role="switch" aria-checked="true"><span>Прогулка</span><span class="ver__sw"><i></i></span></button>
+<div id="load"><div id="loadn">0</div><div id="loaddots" aria-hidden="true"></div></div>
+<div class="shade"></div>
+<div id="track"></div>
+
+<header class="site-header" id="head">
+  <button type="button" class="site-header__name" id="tohome">Эльвина Захарова</button>
+  <nav class="site-header__nav" aria-label="Разделы"><a href="#projects" data-go="prj">Проекты</a></nav>
+  <nav class="site-header__social"><a href="https://www.linkedin.com/in/elvina-zakharova-25a563173" target="_blank" rel="noopener">LinkedIn</a><a href="https://t.me/elvinaza" target="_blank" rel="noopener">Telegram</a></nav>
+  <a class="site-header__cv" href="zakharova-elvina-cv.pdf" target="_blank" rel="noopener"><span class="tw">Скачать CV</span></a>
+  <button type="button" class="site-header__burger" id="burger" aria-label="Меню" aria-expanded="false"><i></i><i></i><i></i></button>
+  <div class="site-header__menu"><a href="#projects" data-go="prj">Проекты</a><a href="https://www.linkedin.com/in/elvina-zakharova-25a563173" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:elvinainhist@gmail.com">E-mail</a><a href="https://t.me/elvinaza" target="_blank" rel="noopener">Telegram</a><button type="button" class="site-header__ver" id="verm">Без прогулки</button><a class="site-header__cv" href="zakharova-elvina-cv.pdf" target="_blank" rel="noopener"><span class="tw">Скачать CV</span></a></div>
+</header>
+
+<div class="hero" id="hero">
+  <h1><span>senior</span><span>product</span><span>designer</span></h1>
+  <p class="hero__intro">Эльвина, 8+ лет в&nbsp;дизайне. С&nbsp;2024 года<br>в&nbsp;Uzum&nbsp;Market. Люблю, когда всё запутано&nbsp;—<br>потом интереснее распутывать</p>
+  <ul class="hero__stats"><li><b>1</b><span>Веду B2B- и&nbsp;B2E-продукты,<br>где много правил<br class="d"> и&nbsp;зависимостей</span></li><li><b>2</b><span>Держу контекст:<br>ограничения, роли,<br class="d"> исключения</span></li><li><b>3</b><span>Упрощаю работу<br class="d"> команды&nbsp;—<br class="m"> через<br class="d"> ясный дизайн</span></li></ul>
+</div>
+<div id="hint" hidden></div>
+
+<!-- Лист с проектами и результатами: открывается, когда у лошади пятно света разрастается на весь экран -->
+<main id="work" aria-hidden="true"><div class="work__in" id="workin">
+<section class="w-sec projs">
+  <p class="w-title">проекты</p>
+  <!-- сцена 1121: координаты карточек те же, что на текущем сайте -->
+  <div class="prj__frame"><div class="prj__stage" id="prjstage">
+    <article class="proj" role="button" tabindex="0" style="left:0;top:0;width:1121px" aria-label="Открыть кейс: Раздел товаров для&nbsp;продавцов">
+      <div class="proj__img"><img src="img/card1.webp" alt="" decoding="async"></div>
+      <div class="proj__info"><div class="proj__text" style="width:600px"><h2>Раздел товаров для&nbsp;продавцов</h2><p style="width:545px">Разобралась в&nbsp;требованиях, удержала контекст и&nbsp;довела редизайн до&nbsp;запуска</p></div><ul class="tags"><li>Uzum Market</li><li>B2B</li><li>Web</li></ul></div>
+    </article>
+    <article class="proj" role="button" tabindex="0" style="left:289px;top:703px;width:832px" aria-label="Открыть кейс: Главный экран для&nbsp;сотрудников ПВЗ">
+      <div class="proj__img"><img src="img/card2.webp" alt="" decoding="async"></div>
+      <div class="proj__info"><div class="proj__text" style="width:543px"><h2>Главный экран для&nbsp;сотрудников ПВЗ</h2><p>Собрала на&nbsp;основе реальных сценариев сотрудников</p></div><ul class="tags"><li>CDEK</li><li>B2E</li><li>Mobile</li></ul></div>
+    </article>
+    <article class="proj" role="button" tabindex="0" style="left:0;top:1421px;width:834px" aria-label="Открыть кейс: Подключение CDEK&nbsp;ID">
+      <div class="proj__img"><img src="img/card3.webp" alt="" decoding="async"></div>
+      <div class="proj__info"><div class="proj__text" style="width:543px"><h2>Подключение CDEK&nbsp;ID</h2><p>Упростила процесс, в&nbsp;котором было много шагов и&nbsp;бумажной рутины</p></div><ul class="tags"><li>CDEK</li><li>B2E</li><li>Mobile</li></ul></div>
+    </article>
+  </div></div>
+  <div class="prj__mob">
+    <article class="proj" role="button" tabindex="0" aria-label="Открыть кейс: Раздел товаров для&nbsp;продавцов">
+      <div class="proj__img"><img src="img/card1-m.jpg" alt=""></div>
+      <div class="proj__info"><div class="proj__text"><h2>Раздел товаров для&nbsp;продавцов</h2><p>Разобралась в&nbsp;требованиях, удержала контекст и&nbsp;довела редизайн до&nbsp;запуска</p></div><ul class="tags"><li>Uzum Market</li><li>B2B</li><li>Web</li></ul></div>
+    </article>
+    <article class="proj" role="button" tabindex="0" aria-label="Открыть кейс: Главный экран для&nbsp;сотрудников ПВЗ">
+      <div class="proj__img"><img src="img/card2-m.jpg" alt=""></div>
+      <div class="proj__info"><div class="proj__text"><h2>Главный экран для&nbsp;сотрудников ПВЗ</h2><p>Собрала на&nbsp;основе реальных сценариев сотрудников</p></div><ul class="tags"><li>CDEK</li><li>B2E</li><li>Mobile</li></ul></div>
+    </article>
+    <article class="proj" role="button" tabindex="0" aria-label="Открыть кейс: Подключение CDEK&nbsp;ID">
+      <div class="proj__img"><img src="img/card3-m.jpg" alt=""></div>
+      <div class="proj__info"><div class="proj__text"><h2>Подключение CDEK&nbsp;ID</h2><p>Упростила процесс, в&nbsp;котором было много шагов и&nbsp;бумажной рутины</p></div><ul class="tags"><li>CDEK</li><li>B2E</li><li>Mobile</li></ul></div>
+    </article>
+  </div>
+</section>
+<section class="w-sec res">
+  <p class="w-title">результаты</p>
+  <!-- сцена 1120 пикселей: те же места и размеры, что на текущем сайте, масштабируется под ширину -->
+  <div class="res__frame"><div class="res__stage" id="resstage">
+    <div class="res__head" style="left:0;top:0;width:540px"><h2>Uzum&nbsp;Market</h2><p style="width:244px">Платное продвижение для&nbsp;продавцов</p></div>
+    <div class="met" style="left:0;top:267px;width:256px"><p class="met__n" style="color:#a63fb5">×3–×5</p><p class="met__d">Повлияла на&nbsp;рост дохода от&nbsp;рекламы, улучшив UX аукциона и&nbsp;ставок</p></div>
+    <div class="met" style="left:578px;top:119px;width:256px"><p class="met__n" style="color:#a63fb5">9&nbsp;исследований</p><p class="met__d">Провожу <span class="nw">юзабилити-тестирования</span> и&nbsp;продуктовые интервью</p></div>
+    <div class="met" style="left:864px;top:267px;width:256px"><p class="met__n" style="color:#a63fb5">3&nbsp;новых продукта</p><p class="met__d">Веду запуск продуктов, от&nbsp;концепта до&nbsp;планирования итераций</p></div>
+
+    <div class="res__head" style="left:0;top:573px;width:518px"><h2>CDEK</h2><p style="width:213px">Внутренняя система для&nbsp;сотрудников</p></div>
+    <div class="met" style="left:288px;top:762px;width:256px"><p class="met__n" style="color:#6f9f22">×2</p><p class="met__d">Ускорила подключение CDEK&nbsp;ID для&nbsp;сотрудников&nbsp;ПВЗ</p></div>
+    <p class="met__d solo" style="left:576px;top:622px;width:256px">Перестроила главный экран приложения для&nbsp;сотрудников ПВЗ. MAU&nbsp;12&nbsp;тыс</p>
+    <p class="met__d solo" style="left:864px;top:848px;width:256px">Вместе с&nbsp;<span class="nw">дизайн-лидом</span> разрабатывала гайдлайны для&nbsp;команды</p>
+
+    <h2 class="solo" style="left:0;top:1250px">МАгнит&nbsp;аптека</h2>
+    <p class="res__desc" style="left:0;top:1300px;width:287px">Спроектировала редизайн сайта Магнит&nbsp;Аптеки</p>
+    <p class="res__desc" style="left:576px;top:1300px;width:288px">Разработала флоу Аптеки для&nbsp;приложения Магнит</p>
+    <div class="met" style="left:0;top:1370px;width:209px"><p class="met__n" style="color:#1a93c9">+7,4%</p><p class="met__d">Конверсия в&nbsp;добавление в&nbsp;корзину</p></div>
+    <div class="met" style="left:289px;top:1370px;width:225px"><p class="met__n" style="color:#1a93c9">+2,4%</p><p class="met__d">Конверсия в&nbsp;оформление заказа</p></div>
+    <div class="met" style="left:576px;top:1370px;width:225px"><p class="met__n" style="color:#1a93c9">+25%</p><p class="met__d">Прирост заказов от&nbsp;недели к&nbsp;неделе с&nbsp;момента запуска</p></div>
+    <div class="met" style="left:864px;top:1370px;width:206px"><p class="met__n" style="color:#1a93c9">19&nbsp;млн</p><p class="met__d">MAU приложения</p></div>
+  </div></div>
+
+  <div class="res__mob">
+    <section><div><h2>Uzum&nbsp;Market</h2><p>Платное продвижение для&nbsp;продавцов</p></div>
+      <div><p class="met__n" style="color:#a63fb5">×3–×5</p><p class="met__d">Повлияла на&nbsp;рост дохода от&nbsp;рекламы, улучшив UX аукциона и&nbsp;ставок</p></div>
+      <div><p class="met__n" style="color:#a63fb5">9&nbsp;исследований</p><p class="met__d">Провожу <span class="nw">юзабилити-тестирования</span> и&nbsp;продуктовые интервью</p></div>
+      <div><p class="met__n" style="color:#a63fb5">3&nbsp;новых продукта</p><p class="met__d">Веду запуск продуктов, от&nbsp;концепта до&nbsp;планирования итераций</p></div></section>
+    <section><div><h2>CDEK</h2><p>Внутренняя система для&nbsp;сотрудников</p></div>
+      <div><p class="met__n" style="color:#6f9f22">×2</p><p class="met__d">Ускорила подключение CDEK&nbsp;ID для&nbsp;сотрудников ПВЗ</p></div>
+      <div><p class="met__d">Перестроила главный экран приложения для&nbsp;сотрудников ПВЗ. MAU&nbsp;12&nbsp;тыс</p></div>
+      <div><p class="met__d">Вместе с&nbsp;<span class="nw">дизайн-лидом</span> разрабатывала гайдлайны для&nbsp;команды</p></div></section>
+    <section><div><h2>МАгнит&nbsp;аптека</h2><p>Спроектировала редизайн сайта Магнит&nbsp;Аптеки, разработала флоу Аптеки для&nbsp;приложения Магнит</p></div>
+      <div><p class="met__n" style="color:#1a93c9">+7,4%</p><p class="met__d">Конверсия в&nbsp;добавление в&nbsp;корзину</p></div>
+      <div><p class="met__n" style="color:#1a93c9">+2,4%</p><p class="met__d">Конверсия в&nbsp;оформление заказа</p></div>
+      <div><p class="met__n" style="color:#1a93c9">+25%</p><p class="met__d">Прирост заказов от&nbsp;недели к&nbsp;неделе с&nbsp;момента запуска</p></div>
+      <div><p class="met__n" style="color:#1a93c9">19&nbsp;млн</p><p class="met__d">MAU приложения</p></div></section>
+  </div>
+</section>
+</div></main>
+<nav class="stop contacts" aria-label="Контакты">
+  <!-- Большая Медведица: координаты семи звёзд ковша взяты с неба. Конец ручки — возврат к проектам -->
+  <svg class="constel" viewBox="0 0 100 56" aria-hidden="true">
+    <polygon points="9.7,6.5 8.9,24.4 34.1,33.4 44.5,22.2"/>
+    <polyline points="44.5,22.2 63,25.8 77.5,29.2 88.8,48"/>
+  </svg>
+  <b style="left:63%;top:46.1%;--s:26px;animation-duration:3.1s;animation-delay:-1.8s"></b>
+  <b style="left:77.5%;top:52.1%;--s:22px;animation-duration:3.9s;animation-delay:-2.9s"></b>
+  <b style="left:20%;top:78%;animation-delay:-2s"></b><b style="left:52%;top:12%;animation-delay:-4s"></b>
+  <b style="left:4%;top:62%;animation-delay:-1s"></b><b style="left:95%;top:22%;animation-delay:-5s"></b><b style="left:70%;top:88%;animation-delay:-3s"></b>
+  <a class="up" style="--x:9.7%;--y:11.6%" href="https://www.linkedin.com/in/elvina-zakharova-25a563173" target="_blank" rel="noopener"><i style="animation-duration:2.4s;animation-delay:-1.1s;--s:40px"></i><span>LinkedIn</span></a>
+  <a style="--x:8.9%;--y:43.6%" href="mailto:elvinainhist@gmail.com"><i style="animation-duration:3.3s;animation-delay:-2.4s;--s:27px"></i><span>E-mail</span></a>
+  <a style="--x:34.1%;--y:59.6%" href="zakharova-elvina-cv.pdf" target="_blank" rel="noopener"><i style="animation-duration:2.8s;animation-delay:-.5s;--s:34px"></i><span>Скачать CV</span></a>
+  <a class="up" style="--x:44.5%;--y:39.6%" href="https://t.me/elvinaza" target="_blank" rel="noopener"><i style="animation-duration:3.7s;animation-delay:-3.2s;--s:24px"></i><span>Telegram</span></a>
+  <button type="button" id="toprojects" style="--x:88.8%;--y:85.7%"><i style="animation-duration:3.4s;animation-delay:-1.6s;--s:36px"></i><span>Проекты</span></button>
+</nav>
+
+<div class="password-modal" id="pm" hidden>
+  <div class="password-modal__backdrop"></div>
+  <div class="password-modal__card" role="dialog" aria-modal="true" aria-label="Пароль">
+    <div class="password-modal__topbar"><button type="button" class="password-modal__close" aria-label="Закрыть"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 8L36.2843 36.2843L34.8701 37.6985L6.58579 9.41421L8 8Z" fill="#0E0E0E"/><path fill-rule="evenodd" clip-rule="evenodd" d="M7 36L35.2843 7.71573L36.6985 9.12994L8.41421 37.4142L7 36Z" fill="#0E0E0E"/></svg></button></div>
+    <div class="password-modal__body"><div class="password-modal__content">
+      <div class="password-modal__title-block"><p class="password-modal__title">Скажите пароль</p><p class="password-modal__subtitle">чтобы увидеть проекты</p></div>
+      <div class="password-modal__input-block">
+        <div class="password-modal__pill">
+          <input type="tel" inputmode="numeric" autocomplete="off" maxlength="4" class="password-modal__native-input" aria-label="Пароль">
+          <span class="password-modal__slot"></span><span class="password-modal__slot"></span><span class="password-modal__slot"></span><span class="password-modal__slot"></span>
+          <p class="password-modal__error" hidden>Пароль не подходит</p>
+        </div>
+        <p class="password-modal__tip">Если нет пароля, напишите мне<br><a href="https://t.me/elvinaza" target="_blank" rel="noopener">в Телеграм</a> или <a href="mailto:elvinainhist@gmail.com">на почту</a></p>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------- экран загрузки: число и лента точек ---------- */
+const LD = (() => {
+  const box = document.getElementById('load'), num = document.getElementById('loadn'), row = document.getElementById('loaddots');
+  const N = 44; for (let i = 0; i < N; i++) row.appendChild(document.createElement('i'));
+  const dots = [...row.children];
+  let shown = 0, target = 0, raf = 0, last = 0;
+  const tick = now => { const dt = Math.min(.25, last ? (now - last) / 1000 : .016); last = now;
+    shown += Math.min((target - shown) * (1 - Math.exp(-dt * 6)), dt * .7);      // число растёт плавно, без скачков
+    if (target - shown < .002) shown = target;
+    num.textContent = Math.round(shown * 100);
+    const k = shown * N;
+    dots.forEach((d, i) => d.classList.toggle('on', i < k));
+    raf = shown < target - .0005 || target < 1 ? requestAnimationFrame(tick) : 0; if (!raf) last = 0;
+    if (!raf && target >= 1) setTimeout(() => { box.classList.add('off'); document.body.classList.add('ready'); }, 450); };
+  return { set(v){ target = Math.max(target, Math.min(1, v)); if (!raf) raf = requestAnimationFrame(tick); } };
+})();
+LD.set(.04);
+
+/* ---------- две версии сайта ----------
+   лес — по умолчанию; «без леса» — прежнее портфолио во весь экран поверх. Правила переключения:
+   · выбор живёт в адресе (#classic), поэтому работает кнопка «назад» и ссылку на любую версию можно отправить;
+   · прежняя версия загружается один раз и дальше хранит своё место прокрутки, лес — своё;
+   · пока человек в прежней версии, лес не рисуется и не звучит, а при первом заходе сразу туда — даже не загружается;
+   · всё, что осталось под прежней версией, недоступно с клавиатуры */
+const VER = (() => {
+  const root = document.documentElement, fr = document.getElementById('classic'), btn = document.getElementById('ver'), btnM = document.getElementById('verm'), hd = document.getElementById('head'), hooks = [];
+  let calm = false, paused = false, loaded = false, loading = false, pauseT = 0, waiters = [], fromTop = false;
+  const nogl = (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return true; } })();
+  const under = () => [...document.body.children].filter(e => e !== fr && e !== btn && e !== hd && e.tagName !== 'SCRIPT');
+  const mark = v => { btn.setAttribute('aria-checked', String(!v)); btnM.textContent = v ? 'Прогуляться' : 'Без прогулки'; };      // на компьютере тумблер «Прогулка», в меню телефона — пункт с названием действия
+  const post = m => { try { fr.contentWindow.postMessage(m, '*'); } catch (e) {} };
+  const menu = on => { hd.classList.toggle('menu', on); root.classList.toggle('menuopen', on); document.getElementById('burger').setAttribute('aria-expanded', on); };
+  function show(v){
+    calm = v; root.classList.toggle('calm', v);
+    mark(v); btn.disabled = false; if (!v) root.classList.remove('classic-modal');
+    under().forEach(e => { e.inert = v; });
+    clearTimeout(pauseT);
+    if (v){ pauseT = setTimeout(() => { paused = true; }, 600); try { fr.focus({ preventScroll: true }); } catch (e) {} }   // лес замирает, когда его уже не видно
+    else { paused = false; setTimeout(() => waiters.splice(0).forEach(f => f()), 650); }      // тяжёлая загрузка леса начинается, когда прежняя версия уже погасла
+    if (fromTop){ fromTop = false; if (v) post({ type: 'portfolio-goto', to: 'top', instant: true }); else scrollTo(0, 0); }
+    hooks.forEach(h => { try { h(v); } catch (e) {} });
+  }
+  function set(v){
+    if (v === calm) return;
+    if (v && !loaded){                                    // первый заход: сначала загрузить, потом показать — без пустого экрана
+      if (loading) return; loading = true;
+      btn.disabled = true; mark(true);                 // тумблер переключается сразу, страница проявится, как загрузится
+      const done = () => { if (loaded) return; loaded = true; if (location.hash === '#classic') show(true); else { btn.disabled = false; mark(false); } };
+      fr.addEventListener('load', done, { once: true }); setTimeout(done, 6000);
+      fr.src = 'classic/index.html'; return; }
+    show(v);
+  }
+  const go = v => { if (nogl && !v) return; menu(false); fromTop = innerWidth < 768; const h = v ? '#classic' : '#forest'; if (location.hash !== h){ try { location.hash = h; } catch (e) {} } set(v); };
+  btn.addEventListener('click', () => go(!calm));
+  btnM.addEventListener('click', () => go(!calm));
+  // пока показана прежняя версия, общая шапка управляет ею: «Проекты» и имя прокручивают её, бургер открывает то же меню
+  hd.addEventListener('click', e => { if (!calm) return;
+    const t = e.target.closest('a[data-go],#tohome,#burger,.site-header__menu a'); if (!t) return;
+    if (t.id === 'burger'){ e.stopPropagation(); menu(!hd.classList.contains('menu')); return; }
+    if (t.id === 'tohome'){ e.stopPropagation(); menu(false); post({ type: 'portfolio-goto', to: 'top' }); return; }
+    if (t.matches('a[data-go]')){ e.preventDefault(); e.stopPropagation(); menu(false); post({ type: 'portfolio-goto', to: 'projects' }); return; }
+    menu(false); }, true);
+  addEventListener('hashchange', () => set(location.hash === '#classic'));
+  addEventListener('message', e => { if (e.source !== fr.contentWindow || !e.data) return;
+    if (e.data.type === 'portfolio-modal') root.classList.toggle('classic-modal', !!e.data.open); });      // у прежней версии открыта шторка — шапка уходит с её пути
+  if (nogl){ root.classList.add('nogl'); try { location.hash = '#classic'; } catch (e) {} }
+  // лес упал при запуске (старый браузер, сбой видеокарты) — тоже уходим в версию без прогулки
+  const bail = () => { if (document.body.classList.contains('ready') || calm) return; root.classList.add('nogl'); try { location.hash = '#classic'; } catch (e) {} set(true); };
+  addEventListener('error', bail); addEventListener('unhandledrejection', bail);
+  if (location.hash === '#classic') set(true);
+  return { get calm(){ return calm; }, get paused(){ return paused; }, go, on(h){ hooks.push(h); },
+    forest(){ return nogl || location.hash === '#classic' ? new Promise(r => waiters.push(r)) : Promise.resolve(); } };
+})();
+/* текст плавится под курсором — тот же фильтр, что на текущем сайте */
+{ const dm = document.getElementById('twd'), ofs = document.getElementById('two');
+  const rate = Math.min(.12 * (matchMedia('(max-width: 767px)').matches ? 3 : 1), 1);
+  let cur = 0, tgt = 0, raf = 0, on = null;
+  const loop = () => { cur += (tgt - cur) * rate; const v = cur > .05 ? cur.toFixed(2) : '0';
+    dm.setAttribute('scale', v);
+    if (Math.abs(tgt - cur) > .05) raf = requestAnimationFrame(loop);
+    else { raf = 0; if (v === '0' && on){ on.style.filter = ''; on = null; } } };
+  const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  document.querySelectorAll('.site-header a, .site-header__name, .contacts a, .contacts button, .password-modal__tip a').forEach(a => {
+    const tx = a.querySelector('.tw') || a;      // у кнопки с подложкой плавится только надпись
+    a.addEventListener('pointerenter', () => { if (on && on !== tx) on.style.filter = ''; on = tx; tx.style.filter = 'url(#tw)'; tgt = 19; go(); });
+    a.addEventListener('pointerleave', () => { tgt = 0; go(); });
+    a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect();
+      ofs.setAttribute('dx', ((e.clientX - r.left) / r.width * 44 - 22).toFixed(1));
+      ofs.setAttribute('dy', ((e.clientY - r.top) / r.height * 44 - 22).toFixed(1)); }); }); }
+
+/* почта: почтовые ссылки открываются не везде, поэтому адрес ещё и копируется, а внизу на пару секунд появляется подсказка */
+{ const toast = document.getElementById('toast'); let t = 0;
+  const say = text => { toast.textContent = text; toast.classList.add('on'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('on'), 3200); };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if (!a) return;
+    const addr = a.getAttribute('href').slice(7).split('?')[0];
+    try { navigator.clipboard.writeText(addr).then(() => say('Адрес скопирован: ' + addr), () => say(addr)); } catch (err) { say(addr); } }); }
+
+await VER.forest();      // открыли сразу прежнюю версию — тяжёлый лес ждёт, пока в него не вернутся
+
+/* ---------- НАСТРОЙКИ ПРОГУЛКИ ----------
+   Тропа идёт вдоль оси z от +3 к −36, земля примерно на высоте 0,3. */
+const PATH = [
+  { at: 0,   pos: [0, 6,  4], look: [0, 8.8, -10] },
+  { at: .62, pos: [0, 6, -30.5], look: [0, 8.8, -45.5] },   // лес кончается
+  { at: .76, pos: [0, 6, -36], look: [0, 4.4, -51] },    // спускаемся на поляну к лошади
+  { at: .87, pos: [0, 6, -39.6], look: [0, 4.1, -51] },    // стоим перед лошадью
+  { at: 1,   pos: [0, 9, -45], look: [0, 40, -50] },         // поднимаемся в небо — там контакты
+];
+const HORSE_U = .87;                 // место на тропе, где стоит лошадь: до него идёт прогулка по лесу, дальше — лист с проектами
+const LAMPS = [.2, .4, .6];          // где на тропе стоят фонари
+
+/* ---------- НАСТРОЙКИ СТИЛЯ ---------- */
+const LOOK = {
+  dot: .06,           // размер точки в метрах
+  bright: 10,          // яркость точек
+  violet: .4,         // насколько перекрашивать лес в фиолетовый (0 — родные цвета)
+  fog: .03,           // плотность тумана
+  wind: 1.5,          // сила ветра
+  trees: matchMedia('(pointer: coarse)').matches || innerWidth < 768 ? 1.5 : 4.5,   // плотность точек на деревьях (на телефоне меньше)
+  hair: 1,            // длина и густота гривы и хвоста: 1 — скромно, 2–3 — развевающаяся грива
+};
+new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in LOOK) LOOK[k] = +v; });
+
+const cv = document.getElementById('stage');
+const hint = document.getElementById('hint'), hero = document.getElementById('hero');
+const contacts = document.querySelector('.contacts');
+const track = document.getElementById('track');
+const work = document.getElementById('work'), workin = document.getElementById('workin')
+const resStage = document.getElementById('resstage'), prjStage = document.getElementById('prjstage')
+const headEl = document.getElementById('head'), verBtn = document.getElementById('ver');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true });
+renderer.setClearColor(0x000000, 0);
+const PR = Math.min(devicePixelRatio || 1, 2);
+renderer.setPixelRatio(PR);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(62, 1, .05, 300);
+
+/* ---------- облако точек ---------- */
+/* данные качаем сами, чтобы видеть проценты: модуль потом собирается из уже скачанных байтов */
+const DATA = await (async () => {
+  try {
+    const r = await fetch('./points-data.js');
+    const total = +r.headers.get('content-length') || 8.6e6, rd = r.body.getReader(), parts = [];
+    let got = 0;
+    for (;;){ const { done, value } = await rd.read(); if (done) break;
+      parts.push(value); got += value.length; LD.set(.05 + .72 * Math.min(1, got / total)); }
+    const url = URL.createObjectURL(new Blob(parts, { type: 'text/javascript' }));
+    const m = await import(url); URL.revokeObjectURL(url); return m;
+  } catch (e){ return import('./points-data.js'); }      // если поток недоступен — обычная загрузка
+})();
+LD.set(.78);
+const { default: b64, TREES, HOUSE, HORSE } = DATA;
+const bin = atob(b64), bytes = new Uint8Array(bin.length);
+for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+const n0 = new DataView(bytes.buffer).getUint32(0, true);
+const q = new Int16Array(bytes.buffer.slice(4, 4 + n0 * 6));
+const pk = bytes.subarray(4 + n0 * 6, 4 + n0 * 7);     // один байт на точку: роль (2 старших бита) и яркость (6 младших)
+
+/* ---------- деревья строятся здесь, кодом: ствол с изгибом, 4–6 ветвей, веточки, кластеры листвы ---------- */
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ALLT = TREES;
+function buildTrees(K){
+  const chunks = []; let total = 0; const LD = [.4472, .7951, .3975];
+  for (let k = 0; k < ALLT.length; k++){
+    const [x, z, g, hs, nn, d, bare] = ALLT[k];
+    const r = mulberry(1000 + k * 7919), U = (a, b) => a + (b - a) * r(), N = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(6.2832 * r());
+    const dens = clamp(1.15 - (d - 10) / 34, .3, 1) * K, near = d < 9;
+    let Ht = clamp(hs, 7.5, 16.2 - g) * U(.9, 1);
+    if (near) Ht = Math.min(Math.max(Ht, U(12.5, 15.5)), 16.2 - g);       // у тропы деревья высокие: крона над головой
+    if (bare) Ht = U(10.5, 13.5);
+    const cb = bare ? Ht * U(.2, .28) : near ? U(7.4, 8.8) : Ht * U(.38, .48);                      // низ кроны
+    let Rc = clamp(.5 * nn, 2.0, 4.5) * U(.94, 1.05);
+    if (bare) Rc = U(3.6, 4.6);
+    if (near) Rc = Math.min(Rc, Math.max(Math.abs(x) - 1.2, 2.2));         // крона не нависает над серединой тропы
+    const r0 = (.05 + .0125 * Ht) * U(.9, 1.15);
+    const lx = N() * .035, lz = N() * .035, ph = U(0, 6.28), amp = U(.08, .28);
+    const axis = h => { const u = h / Ht, o = amp * Math.sin(u * 3.3 + ph) * u; return [x + lx * h + o * Math.cos(ph), g + h, z + lz * h + o * Math.sin(ph)]; };
+    const env = t => Rc * Math.pow(Math.sin(Math.PI * Math.pow(clamp(t, 0, 1), .72)), .55);   // профиль кроны
+    const Htr = cb + .8 * (Ht - cb);
+    const nx = [], ny = [], nz = [], par = [], lead = [], cand = [], tk = [];
+    const add = (p, pa, ld) => { nx.push(p[0]); ny.push(p[1]); nz.push(p[2]); par.push(pa); lead.push(ld ? 1 : 0); return nx.length - 1; };
+    let prev = -1; for (let h = 0; h < Htr; h += .35){ prev = add(axis(h), prev, true); tk.push(prev); }
+    const crownC = t => axis(cb + t * (Ht - cb));
+    const bez = (a, b, c, m, pv) => { for (let i = 1; i <= m; i++){ const t = i / m, w0 = (1 - t) * (1 - t), w1 = 2 * (1 - t) * t, w2 = t * t;
+      pv = add([w0 * a[0] + w1 * c[0] + w2 * b[0], w0 * a[1] + w1 * c[1] + w2 * b[1], w0 * a[2] + w1 * c[2] + w2 * b[2]], pv); cand.push(pv); } return pv; };
+    const nb = 4 + Math.floor(r() * 3), az0 = U(0, 6.28);
+    for (let j = 0; j < nb; j++){                                           // основные ветви
+      const t0 = .02 + .5 * j / (nb - 1) + U(-.03, .03), h0 = cb + t0 * (Ht - cb) * .9;
+      const base = tk[clamp(Math.ceil(h0 / .35), 0, tk.length - 1)], a = [nx[base], ny[base], nz[base]];
+      const az = az0 + j * 2.39996 + U(-.25, .25), t1 = Math.min(.9, t0 + U(.18, .32)), Lb = env(t1) * U(.62, .8), c1 = crownC(t1);
+      const b = [c1[0] + Math.cos(az) * Lb, c1[1], c1[2] + Math.sin(az) * Lb];
+      const c = [a[0] + (b[0] - a[0]) * .55, a[1] + (b[1] - a[1]) * .15 - .1, a[2] + (b[2] - a[2]) * .55];
+      bez(a, b, c, Math.max(3, Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / .35)), base);
+    }
+    for (let i = Math.floor(tk.length * .72); i < tk.length; i++) cand.push(tk[i]);
+    // концы веток = центры кластеров листвы; каждый крепится к ближайшей ветке ниже себя
+    const M = bare ? 120 : Math.round(clamp(9 * Rc * Math.sqrt(Ht - cb), 40, 92)), att = [];
+    for (let i = 0; i < M; i++){ const t = U(.05, .97), az = U(0, 6.28), e = env(t), rr = e * (.3 + .62 * Math.pow(r(), .55)), c = crownC(t);
+      att.push([rr / Math.max(e, .1), c[0] + Math.cos(az) * rr, c[1], c[2] + Math.sin(az) * rr]); }
+    att.sort((a, b) => a[0] - b[0]);
+    const tips = [], cm = crownC(.5);
+    for (const [, bx, by, bz] of att){
+      let best = cand[0], bc = 1e9;
+      for (let qi = 0; qi < cand.length; qi++){ const i = cand[qi], dd = Math.hypot(nx[i] - bx, ny[i] - by, nz[i] - bz);
+        const cost = dd * (1 + 1.6 * clamp((ny[i] - (by - .25 * dd)) / Math.max(dd, .1), 0, 2)); if (cost < bc){ bc = cost; best = i; } }
+      const a = [nx[best], ny[best], nz[best]], len = Math.hypot(bx - a[0], by - a[1], bz - a[2]);
+      let ox = bx - cm[0], oz = bz - cm[2]; const ol = Math.max(Math.hypot(ox, oz), .1); ox /= ol; oz /= ol;
+      tips.push(bez(a, [bx, by, bz], [(a[0] + bx) / 2 - ox * .1 * len, (a[1] + by) / 2 + .12 * len, (a[2] + bz) / 2 - oz * .1 * len], Math.max(2, Math.floor(len / .3)), best));
+    }
+    const nn_ = nx.length, ntip = new Float32Array(nn_), rad = new Float32Array(nn_); for (const t of tips) ntip[t] = 1;
+    for (let i = nn_ - 1; i > 0; i--) if (par[i] >= 0) ntip[par[i]] += ntip[i];
+    for (let i = 0; i < nn_; i++){ let v = (bare ? .014 : .011) * Math.sqrt(Math.max(ntip[i], 1)); if (lead[i]) v = Math.max(v, r0 * (1 - .72 * (ny[i] - g) / Htr)); rad[i] = Math.min(v, r0); }
+    // сколько точек: кора по поверхности цилиндров, листва кластерами
+    const cnt = new Int32Array(nn_); let nbk = 0;
+    for (let i = 1; i < nn_; i++){ const p = par[i]; if (p < 0) continue; const ln = Math.hypot(nx[i] - nx[p], ny[i] - ny[p], nz[i] - nz[p]), rm = (rad[i] + rad[p]) / 2;
+      cnt[i] = Math.floor(Math.max(rm < .035 ? ln / (bare ? .022 : .05) : 0, 6.2832 * rm * ln * 300) * dens + r()); nbk += cnt[i]; }
+    const crs = tips.map(() => U(.58, .92) * clamp(Rc / 3, .85, 1.15)), nls = crs.map(c => bare ? 0 : Math.floor(c * c * 470 * dens + r()));
+    const cap = nbk + nls.reduce((s, v) => s + v, 0), P = new Float32Array(cap * 3), Lm = new Uint8Array(cap), Rl = new Uint8Array(cap); let o = 0;
+    for (let i = 1; i < nn_; i++){ const p = par[i], c = cnt[i]; if (!c) continue;
+      let ax = nx[i] - nx[p], ay = ny[i] - ny[p], az = nz[i] - nz[p]; const al = Math.max(Math.hypot(ax, ay, az), 1e-6), ux0 = ax / al, uy0 = ay / al, uz0 = az / al;
+      let ux = uy0 * .94 - uz0 * .12, uy = uz0 * .31 - ux0 * .94, uz = ux0 * .12 - uy0 * .31; const ul = Math.max(Math.hypot(ux, uy, uz), 1e-6); ux /= ul; uy /= ul; uz /= ul;
+      const vx = uy0 * uz - uz0 * uy, vy = uz0 * ux - ux0 * uz, vz = ux0 * uy - uy0 * ux;
+      for (let j = 0; j < c; j++){ const t = r(), th = r() * 6.2832, cs = Math.cos(th), sn = Math.sin(th), qx = cs * ux + sn * vx, qy = cs * uy + sn * vy, qz = cs * uz + sn * vz, rr = rad[p] * (1 - t) + rad[i] * t;
+        P[o * 3] = nx[p] + ax * t + qx * rr; P[o * 3 + 1] = ny[p] + ay * t + qy * rr; P[o * 3 + 2] = nz[p] + az * t + qz * rr;
+        Lm[o] = clamp(.5 + .42 * (qx * LD[0] + qy * LD[1] + qz * LD[2]) + (r() - .5) * .2, 0, 1) * 95.6; Rl[o++] = 2; } }
+    const ET = 48, envT = new Float32Array(ET + 1), ccT = []; for (let i = 0; i <= ET; i++){ envT[i] = env(i / ET) * 1.04 + .12; ccT.push(crownC(i / ET)); }
+    for (let ti = 0; ti < tips.length; ti++){ const tp = tips[ti], cr = crs[ti], tx = nx[tp], ty = ny[tp], tz = nz[tp];
+      // крона не ровный шар: каждая ветка несёт несколько мелких плотных пучков листьев, часть листьев сидит вдоль самой веточки
+      const KS = 5 + Math.floor(r() * 4), sub = []; for (let q = 0; q < KS; q++){ const u = 2 * r() - 1, an = r() * 6.2832, s = Math.sqrt(1 - u * u), dd = cr * .9 * Math.sqrt(r()); sub.push([s * Math.cos(an) * dd, u * dd * .6, s * Math.sin(an) * dd, cr * U(.3, .5)]); }
+      const p1 = par[tp] >= 0 ? par[tp] : tp, p2 = par[p1] >= 0 ? par[p1] : p1, p3 = par[p2] >= 0 ? par[p2] : p2;
+      for (let j = 0; j < nls[ti]; j++){ const cz_ = 2 * r() - 1, ph2 = r() * 6.2832, sr = Math.sqrt(1 - cz_ * cz_); let ox, oy, oz;
+        if (r() < .16){ const u = r(), rr = .1 + .16 * r(); ox = (nx[p3] - tx) * u + sr * Math.cos(ph2) * rr; oy = (ny[p3] - ty) * u + cz_ * rr; oz = (nz[p3] - tz) * u + sr * Math.sin(ph2) * rr; }
+        else { const sc = sub[Math.floor(r() * KS)], rr = Math.pow(r(), .55) * sc[3]; ox = sc[0] + sr * Math.cos(ph2) * rr; oy = sc[1] + cz_ * rr * .62; oz = sc[2] + sr * Math.sin(ph2) * rr; }
+        const px = tx + ox, py = ty + oy, pz = tz + oz;
+        const t2 = (py - g - cb) / (Ht - cb); if (t2 < -.06 || t2 > 1.01) continue;
+        const ei = Math.round(clamp(t2, 0, 1) * ET), cc = ccT[ei], e = envT[ei], dx = px - cc[0], dz = pz - cc[2], dr = Math.hypot(dx, dz); if (dr > e) continue;   // край кроны чёткий
+        const f = dr / e, dl = Math.max(dr, .1);
+        P[o * 3] = px; P[o * 3 + 1] = py; P[o * 3 + 2] = pz;
+        Lm[o] = clamp(.2 + .38 * clamp(t2, 0, 1) + .22 * oy / cr + .18 * (dx / dl * LD[0] + dz / dl * LD[2]) * f + .12 * f + (r() - .5) * .24, 0, 1) * 95.6; Rl[o++] = 3; } }
+    chunks.push([P.subarray(0, o * 3), Lm.subarray(0, o), Rl.subarray(0, o)]); total += o;
+  }
+  return { chunks, total };
+}
+LD.set(.84);
+await new Promise(r => setTimeout(r, 380));
+const forest = buildTrees(LOOK.trees);
+LD.set(.95);
+
+const n = n0 + forest.total;
+const pos = new Float32Array(n * 3), col = new Uint8Array(n * 3), sz = new Uint8Array(n);
+for (let i = 0; i < n0 * 3; i++) pos[i] = q[i] / 400;
+for (let i = 0; i < n0; i++){ sz[i] = pk[i] >> 6; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = Math.round((pk[i] & 63) / 63 * 127.5); }
+{ let o = n0; for (const [P, Lm, Rl] of forest.chunks){ pos.set(P, o * 3); sz.set(Rl, o); for (let i = 0; i < Lm.length; i++) col[(o + i) * 3] = col[(o + i) * 3 + 1] = col[(o + i) * 3 + 2] = Lm[i]; o += Lm.length; } }
+
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+geo.setAttribute('sz', new THREE.BufferAttribute(sz, 1, false));
+
+const RMQ = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const U = { uTime: { value: 0 }, uPix: { value: 1 }, uDot: { value: LOOK.dot }, uBright: { value: LOOK.bright },
+  uViolet: { value: LOOK.violet }, uFog: { value: LOOK.fog }, uWind: { value: LOOK.wind },
+  uLight: { value: 0 }, uFloat: { value: RMQ ? 0 : 1 }, uThin: { value: 0 }, uDim: { value: 1 }, uHero: { value: 0 }, uFlat: { value: 0 }, uFire: { value: new THREE.Vector4(0, 0, 0, 0) }, uLamps: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uEnd: { value: 0 } };
+const mat = new THREE.ShaderMaterial({
+  uniforms: U,
+  vertexShader: `
+    uniform float uTime, uPix, uDot, uBright, uViolet, uFog, uWind, uLight, uEnd, uFloat, uThin, uDim, uHero, uFlat;
+    uniform vec4 uLamps[3]; uniform vec4 uFire;
+    attribute vec3 color; attribute float sz;
+    varying vec3 vC; varying float vA;
+    float hsh(vec3 q){ return fract(sin(dot(q, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    float vn(vec3 q){ vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f);        // плавный шум: из него получаются цветовые пятна
+      return mix(mix(mix(hsh(i), hsh(i + vec3(1, 0, 0)), f.x), mix(hsh(i + vec3(0, 1, 0)), hsh(i + vec3(1, 1, 0)), f.x), f.y),
+                 mix(mix(hsh(i + vec3(0, 0, 1)), hsh(i + vec3(1, 0, 1)), f.x), mix(hsh(i + vec3(0, 1, 1)), hsh(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+    void main(){
+      vec3 p = position;
+      float h = fract(sin(dot(p.xz, vec2(12.9898, 78.233)) + p.y * 3.1) * 43758.5453);
+      // ветер: верхушки качаются сильнее, порывы идут волной по лесу
+      float gust = .55 + .45 * sin(uTime * .35 + p.z * .05);
+      float lift = clamp((p.y - .6) / 14., 0., 1.) * step(sz, 3.5);   // дом (роль 4) стоит неподвижно
+      p.x += sin(uTime * 1.3 + p.z * .22 + p.y * .3) * .09 * lift * gust * uWind;
+      p.z += cos(uTime * 1.1 + p.x * .2) * .04 * lift * gust * uWind;
+      // трава у земли дрожит мелко
+      p.y += sin(uTime * 3. + h * 40.) * .015 * (1. - lift) * uWind * step(sz, 3.5);
+      // каждая точка тихонько плавает вверх-вниз, у каждой свой темп
+      float lv = mix(.3, 1., step(sz, 3.5)) * uFloat, bk = (sz > 1.5 && sz < 2.5) ? .45 : 1.;      // точки живые: плавают вверх-вниз и чуть в стороны, у каждой свой темп
+      p.y += sin(uTime * (.5 + h * .7) + h * 37.) * .2 * lv * (bk < 1. ? .3 : 1.);      // стволы и ветви держат форму
+      p.x += sin(uTime * (.4 + fract(h * 29.3) * .6) + h * 91.) * .09 * lv * bk; p.z += cos(uTime * (.45 + h * .5) + h * 53.) * .09 * lv * bk;
+      vec4 mv = modelViewMatrix * vec4(p, 1.);
+      float d = -mv.z;
+      gl_Position = projectionMatrix * mv;
+      // палитра как у Azarien: живые природные цвета скана — светлая кора, мох, олива, беж, розоватая земля
+      float v = fract(h * 7.31), v2 = fract(h * 13.7), v3 = fract(h * 29.3);
+      float lum = dot(color, vec3(.3, .55, .15));
+      vec3 c;
+      if (sz < .5){            // земля
+        c = v < .35 ? vec3(.56, .48, .44) : v < .6 ? vec3(.70, .62, .58) : v < .8 ? vec3(.38, .33, .31) : vec3(.44, .54, .42);
+      } else if (sz < 2.5 && sz > 1.5){   // стволы и ветви: светлая кора, розоватый лишайник, мох у земли и островками выше
+        float n1 = vn(position * 1.7), n2 = vn(position * 4.3 + 11.), n3 = vn(position * .9 + 5.);
+        c = mix(vec3(.68, .66, .63), vec3(.85, .83, .79), smoothstep(.28, .72, n1));
+        c = mix(c, vec3(.76, .66, .66), smoothstep(.6, .8, n2) * .6);
+        float moss = smoothstep(.42, .7, n3 * .6 + n2 * .4) * (1. - smoothstep(1., 7., position.y)) + smoothstep(.68, .85, n3) * .5;
+        c = mix(c, mix(vec3(.40, .48, .24), vec3(.70, .72, .36), n2), clamp(moss, 0., 1.));
+        c *= .88 + .24 * v;
+      } else if (sz > 2.5){    // кроны: тона листвы тоже пятнами, а не вперемешку
+        float n1 = vn(position * 1.3 + 3.), n2 = vn(position * 3.7);
+        c = mix(vec3(.30, .36, .22), vec3(.56, .62, .38), smoothstep(.25, .75, n1));
+        c = mix(c, vec3(.70, .74, .52), smoothstep(.62, .85, n2) * .7);
+        c *= .85 + .3 * v;
+      } else {                 // подлесок, трава, папоротники
+        c = v < .3 ? vec3(.46, .54, .34) : v < .55 ? vec3(.64, .68, .44) : v < .72 ? vec3(.52, .50, .32) : v < .86 ? vec3(.70, .78, .64) : vec3(.24, .23, .20);
+      }
+      if (sz > 3.5) c = color * 2. * mix(.86, 1.1, v2);                     // лошадь и туман: цвет задан прямо в точке
+      else if (sz > 1.5) c *= mix(.9, 1.08, v2) * clamp(.5 + lum * 2.5, .45, 1.45);   // деревья: свет по форме, тёмная и освещённая стороны
+      else c *= mix(.75, 1.15, v2) * clamp(.7 + lum * 1.6, .7, 1.3);          // земля: светотень из самого скана
+      if (sz < 1.5) c = mix(c, vec3(dot(c, vec3(.3, .55, .15))) * vec3(.62, .74, 1.12), .55) * .84;   // лунный свет только на земле и траве; деревья — в родных цветах
+      // сюжет: лес виден сразу, фонарь согревает всё вокруг
+      float warm = 0.;
+      for (int i = 0; i < 3; i++){ float r = distance(position, uLamps[i].xyz); warm += uLamps[i].w * exp(-r * r / 90.); }
+      warm = min(warm, 1.);
+      c = mix(c, c * vec3(1.25, 1.02, .75) + vec3(.12, .07, .0), warm * .7);
+      if (v3 > .985) c += vec3(.5, .48, .25) * (.5 + .5 * sin(uTime * 2. + h * 50.));   // редкие светящиеся точки, как светлячки
+      { vec2 nd = gl_Position.xy / max(gl_Position.w, .001);      // первый экран: лес темнее, сильнее всего — слева внизу, под словами
+        c *= 1. - uHero * mix(.4 + .5 * smoothstep(.95, -.5, nd.x) * smoothstep(.8, -.45, nd.y), .7, uFlat); }
+      c *= uDim;        // пока на экране проект или результаты, лес чуть темнеет, чтобы текст читался
+      // даль тонет в дымке фона
+      float f = 1. - exp(-d * uFog);
+      c = mix(c, mix(vec3(.085, .100, .190), vec3(.165, .185, .365), smoothstep(.3, 2.5, position.y)), f * .92);
+      float tr = step(1.5, sz), lf = step(2.5, sz), world = uDot * (.8 + v3 * .5) * mix(1., mix(.6, .9, lf), tr);       // на стволах точки мельче, листва крупнее
+      gl_PointSize = clamp(world * uPix / d, 1.3, mix(6., mix(4., 5.5, lf), tr));
+      if (d < 2.5) gl_Position = vec4(2., 2., 2., 1.);
+      if (fract(h * 3.7) < uThin * 1.01) gl_Position = vec4(2., 2., 2., 1.);   // при подъёме лес редеет и исчезает совсем: в конце только небо
+      if (position.y > 17.) gl_Position = vec4(2., 2., 2., 1.);   // над кронами почти пусто — чистое небо
+      vC = c; vA = 1.;
+    }`,
+  fragmentShader: `
+    varying vec3 vC; varying float vA;
+    void main(){
+      if (length(gl_PointCoord - .5) > .5) discard;
+      gl_FragColor = vec4(vC, 1.);
+    }`,
+});
+const cloud = new THREE.Points(geo, mat); cloud.frustumCulled = false; scene.add(cloud);
+
+/* ---------- небо и земля: градиент привязан к настоящему горизонту, двигается вместе с камерой ---------- */
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false,
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform vec3 uCam; uniform float uTime; varying vec3 vW;
+    float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    void main(){ vec3 dir = normalize(vW - uCam); float y = dir.y;
+      vec3 sky = mix(vec3(.205, .225, .430), vec3(.085, .105, .260), smoothstep(0., .6, y));        // синяя ночь: у горизонта светлее, вверху глубже
+      vec3 gnd = mix(vec3(.085, .100, .190), vec3(.040, .050, .105), smoothstep(0., .45, -y));      // земля тёмно-синяя
+      vec3 c = mix(gnd, sky, smoothstep(-.025, .02, y));
+      float s = hash(floor(dir * 170.));                                                            // звёзды
+      if (y > .03 && s > .9962){ vec3 f = fract(dir * 170.) - .5; c += vec3(.92, .94, 1.) * smoothstep(.42, .04, length(f)) * (.3 + .7 * fract(s * 731.)) * (.7 + .3 * sin(uTime * (.6 + fract(s * 97.) * 2.) + s * 600.)); }
+      gl_FragColor = vec4(c, 1.); }`,
+  uniforms: { uCam: { value: new THREE.Vector3() }, uTime: U.uTime } });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(280, 48, 24), skyMat);
+sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
+
+/* ---------- портал: кольцо света у лошади разрастается и уносит на страницу проектов ---------- */
+const PORT = { value: 0 }, portAsp = { value: 1 };
+let portT = 0, pmFade = 1;
+{ const pmat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { uP: PORT, uTime: U.uTime, uAsp: portAsp },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: `uniform float uP, uTime, uAsp; varying vec2 vUv;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y); }
+      void main(){ if (uP <= .001) discard;
+        vec2 d = (vUv - vec2(.5, .47)) * vec2(uAsp, 1.); float r = length(d), an = atan(d.y, d.x);
+        vec2 cc = vec2(cos(an), sin(an));
+        float w = n2(cc * 3.1 + uTime * .05) * .66 + n2(cc * 7.3 - uTime * .07) * .34;        // кромка живая и неровная
+        float R = pow(uP, 1.55) * 2.15 * (.88 + .26 * w);
+        float t = r / max(R, 1e-4);
+        float ring = exp(-pow((t - 1.) * 5., 2.)) + .4 * exp(-pow((t - 1.) * 1.8, 2.));       // яркое кольцо
+        float fill = smoothstep(1.02, .86, t);                                                  // внутри сплошной белый: пятно будто выедает поверхность
+        float a = clamp(ring * 1.1 + fill, 0., 1.) * clamp(uP * 7., 0., 1.);
+        gl_FragColor = vec4(vec3(1., .99, 1.), max(a, smoothstep(.9, 1., uP))); }` });
+  const pq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pmat); pq.frustumCulled = false; pq.renderOrder = 999; scene.add(pq); }
+
+/* ---------- фонари у кейсов и светлячки ---------- */
+const zAt = u => 3 + (-36 - 3) * clamp(u / .7, 0, 1);
+const lampPos = [], fly = [];
+const lamps = LAMPS.map((u, i) => ({ u, x: i % 2 ? 1.3 : -1.3, y: 1.1, z: zAt(u) - 3, lit: 0 }));
+for (let i = 0; i < 260; i++) fly.push((Math.random() - .5) * 14, .4 + Math.random() * 3.5, 6 - Math.random() * 50);
+function glowPoints(arr, size, color, alpha, still){
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: U.uTime, uPix: U.uPix, uSize: { value: size }, uCol: { value: new THREE.Color(color) }, uA: { value: alpha }, uMove: { value: still ? 0 : 1 }, uHero: U.uHero, uFlat: U.uFlat },
+    vertexShader: `uniform float uTime, uPix, uSize, uMove, uHero, uFlat; varying float vT;
+      void main(){ vec3 p = position; float h = fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 4375.5);
+        p += vec3(sin(uTime * .4 + h * 20.), sin(uTime * .3 + h * 9.) * .6, cos(uTime * .35 + h * 13.)) * .5 * uMove;
+        vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(uSize * uPix / -mv.z, 2., 160.); vT = .6 + .4 * sin(uTime * (2. + h * 4.) + h * 50.);
+        vec2 nd = gl_Position.xy / max(gl_Position.w, .001); vT *= 1. - uHero * mix(.3 + .6 * smoothstep(.95, -.5, nd.x) * smoothstep(.8, -.45, nd.y), .7, uFlat); }`,
+    fragmentShader: `uniform vec3 uCol; uniform float uA; varying float vT;
+      void main(){ float r = length(gl_PointCoord - .5); if (r > .5) discard;
+        float a = (exp(-r * r * 40.) + exp(-r * r * 8.) * .35) * uA * vT; gl_FragColor = vec4(uCol * a, a); }` });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return m;
+}
+lamps.forEach(l => { l.core = glowPoints([l.x, l.y, l.z], 2, 0xffc27a, 0, true); l.halo = glowPoints([l.x, l.y, l.z], 11, 0xff9a50, 0, true); });   // фонари: ядро и ореол
+
+const horseGlow = glowPoints([.6, HOUSE.g + 3., -53.6], 9, 0xfff4e4, 0, true);      // мягкий свет вокруг лошади: из него и разрастается пятно
+/* ---------- белая лошадь: сплошная поверхность настоящего 3D-скана (Cyberware), глаза, а грива и хвост — светящиеся точки, развевающиеся в воздухе ---------- */
+{ const dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+  const pi = dec(HORSE.p, Int16Array), wi = dec(HORSE.w, Uint8Array), NV = HORSE.nv, hp_ = new Float32Array(NV * 3), hw = new Float32Array(NV * 3);
+  for (let i = 0; i < NV * 3; i++){ hp_[i] = pi[i] / 4000; hw[i] = wi[i] / 255; }
+  const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.BufferAttribute(hp_, 3)); gm.setAttribute('aW', new THREE.BufferAttribute(hw, 3));
+  gm.setIndex(new THREE.BufferAttribute(dec(HORSE.i, Uint16Array), 1)); gm.computeVertexNormals();
+  const yaw = .62; U.uGraze = { value: 0 };      // лошадь стоит боком, голова поднята
+  const HU = { uTime: U.uTime, uFog: U.uFog, uDim: U.uDim, uThin: U.uThin, uFloat: U.uFloat, uGraze: U.uGraze, uPix: U.uPix,
+    uHP: { value: new THREE.Vector3(.6, HOUSE.g, -51) }, uYaw: { value: new THREE.Vector2(Math.cos(yaw), Math.sin(yaw)) },
+    uE1: { value: new THREE.Vector3(-1.16, 2.2, .4) }, uE2: { value: new THREE.Vector3(-1.16, 2.2, -.055) } };      // глаза на боках черепа: у скана голова несимметрична, середина по z ≈ 0.17
+  const hm = new THREE.ShaderMaterial({ uniforms: HU, transparent: true,
+    vertexShader: `uniform float uTime, uFloat, uGraze; uniform vec3 uHP; uniform vec2 uYaw; attribute vec3 aW; varying vec3 vN, vWp, vO; varying float vK, vD;
+      BEND
+      void main(){ vec3 q = position, nn = normal; vO = position; bend(q, nn, aW.x, aW.y);
+        float body = (1. - aW.x), br = sin(uTime * 1.15) * uFloat; q.y += br * .008 * body * smoothstep(.9, 1.5, q.y); q.z *= 1. + br * .012 * body;      // дыхание
+        vec3 w = uHP + vec3(q.x * uYaw.x + q.z * uYaw.y, q.y, -q.x * uYaw.y + q.z * uYaw.x) * 2.3;
+        vN = vec3(nn.x * uYaw.x + nn.z * uYaw.y, nn.y, -nn.x * uYaw.y + nn.z * uYaw.x); vWp = w; vK = aW.z;
+        vec4 mv = viewMatrix * vec4(w, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`.replace('BEND', `vec2 rot2(vec2 p, vec2 c, float a){ vec2 d = p - c; float cs = cos(a), sn = sin(a); return c + vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs); }
+      // ест и поднимает голову: шея поворачивается у основания как целое; голова не заваливается набок, а наклоняется мордой к траве
+      void bend(inout vec3 q, inout vec3 nn, float nw, float hd){
+        vec2 pv = vec2(-.55, 1.5); float tug = pow(max(0., sin(uTime * 1.9)), 10.) * uGraze, A = 1.83 * uGraze;
+        float a1 = (A + sin(uTime * .45) * .025 * uFloat - tug * .045) * smoothstep(0., .34, nw);
+        vec2 p1 = rot2(vec2(-1.02, 2.22), pv, A);
+        q.xy = rot2(q.xy, pv, a1); nn.xy = rot2(nn.xy, vec2(0.), a1);
+        q.xy = rot2(q.xy, p1, -A * hd); nn.xy = rot2(nn.xy, vec2(0.), -A * hd);
+        float ph = (1.3 * uGraze + tug * .1 + sin(uTime * .31) * .03 * uFloat) * hd;
+        q.yz = rot2(q.yz, vec2(p1.y, .12), ph); nn.yz = rot2(nn.yz, vec2(0.), ph);
+        float hy = .3 * hd;                                                                  // голова чуть повёрнута в сторону
+        q.xz = rot2(q.xz, vec2(-1.02, .14), hy); nn.xz = rot2(nn.xz, vec2(0.), hy); }`),
+    fragmentShader: `uniform float uFog, uDim, uThin, uTime; varying vec3 vN, vWp, vO; varying float vK, vD;
+      void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vWp), key = normalize(vec3(-.5, .6, .62)), moon = normalize(vec3(.2, .52, -1.));
+        float wrap = .5 + .5 * dot(n, key), rim = pow(1. - max(dot(n, V), 0.), 2.6);
+        vec3 c = vec3(.66, .79, .95) * (.28 + .2 * wrap) + vec3(.74, .88, 1.) * rim * 1.0 * (.5 + .5 * dot(n, moon));      // призрачное свечение: кромка ярче, чем середина
+        float nz = fract(sin(dot(floor(vO * 26.), vec3(12.9898, 78.233, 37.719))) * 43758.5453);                              // крупные пятна: силуэт неровный, как дым
+        float nz2 = fract(sin(dot(floor(vO * 73.), vec3(39.3468, 11.135, 83.155))) * 24634.6345);
+        float ghost = .46 + .66 * pow(1. - abs(dot(n, V)), 1.4);                                                              // внутри почти прозрачно, по краю плотно
+        float solid = smoothstep(.85, -.35, vO.x);                                                                            // грудь и передние ноги плотнее, круп прозрачнее
+        float a = clamp(ghost * (.93 + .1 * nz) * (.95 + .1 * nz2) * (.74 + .55 * solid), 0., 1.);
+        c *= .74 + .42 * smoothstep(.1, 2.1, vO.y);                                                                           // низ темнее, спина светлее
+        a *= smoothstep(-.15, .75, vO.y);                                                                                     // ноги растворяются в траве
+        c = mix(c, vec3(.165, .185, .365), (1. - exp(-vD * uFog)) * .55);                                                       // призрак почти не уходит в туман
+        gl_FragColor = vec4(c, a * (1. - uThin)); }` });
+  hm.transparent = true; hm.depthWrite = false; hm.side = THREE.DoubleSide;      // призрак: сквозь тело видно и фон, и дальние ноги
+  const mesh = new THREE.Mesh(gm, hm); mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.layers.enable(1); scene.add(mesh);
+  // грива и хвост: каждая прядь — тонкая лента, повёрнутая к камере, с бликом вдоль волоса (модель Кадзия—Кея)
+  const rr = mulberry(51), SEGN = 12, Lp = [], Lw = [], Ls = [], Ld = [], Li = [];
+  let Lb = 0;
+  const lock = (x, y, z, nw, hd, len, kind) => { const ph = rr() * 6.283, sd = rr(), tone = .72 + .56 * rr();
+    for (let k = 0; k <= SEGN; k++){ const u = k / SEGN;
+      for (let e = 0; e < 2; e++){ Lp.push(x, y, z); Lw.push(nw, hd, kind); Ls.push(u, ph, len, sd); Ld.push(e ? 1 : -1, tone); } }
+    for (let k = 0; k < SEGN; k++){ const a = Lb + k * 2; Li.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    Lb += (SEGN + 1) * 2; };
+  const MOB = matchMedia('(pointer: coarse)').matches || innerWidth < 768, H = LOOK.hair, NS = Math.round((MOB ? 190 : 340) * H), NTL = Math.round((MOB ? 90 : 160) * H);
+  for (let i = 0; i < NS; i++){ const [x, y, z, nw, hd] = HORSE.roots[Math.floor(rr() * HORSE.roots.length)];
+    if (hd > .08) continue;                    // на голове прядей нет совсем: морда открыта
+    const sd = 1;                              // грива лежит только на ближнем к зрителю боку: сквозь прозрачное тело дальняя половина читалась грязью
+    lock(x + (rr() - .5) * .08, y + (rr() - .5) * .06, z + sd * (.03 + .06 * rr()), nw, hd, (.11 + .17 * rr()) * H * (1. - .92 * hd), .4); }
+  for (let i = 0; i < NTL; i++){ const u = rr();      // корни идут вдоль репицы сверху вниз, иначе хвост начинается обрубком
+    lock(.86 + u * .28 + (rr() - .5) * .012, 1.84 - u * .4 + (rr() - .5) * .014, (rr() - .5) * .022 * (.2 + u), 0, 0, (.2 + .22 * rr()) * H * (1 - .25 * u), 1); }
+  const g2 = new THREE.BufferGeometry();
+  g2.setAttribute('position', new THREE.Float32BufferAttribute(Lp, 3)); g2.setAttribute('aW', new THREE.Float32BufferAttribute(Lw, 3));
+  g2.setAttribute('aS', new THREE.Float32BufferAttribute(Ls, 4)); g2.setAttribute('aSide', new THREE.Float32BufferAttribute(Ld, 2));
+  g2.setIndex(Li);
+  const m2 = new THREE.ShaderMaterial({ uniforms: HU, transparent: true, side: THREE.DoubleSide,
+    vertexShader: `uniform float uTime, uFloat, uGraze; uniform vec3 uHP; uniform vec2 uYaw; attribute vec3 aW; attribute vec4 aS; attribute vec2 aSide;
+      varying float vTone, vD, vU; varying vec3 vT, vWp;
+      BEND
+      vec3 curve(float u, float kind, float t){
+        float sgn = kind < .2 ? -1. : 1.;                                                                               // сторона пряди известна с самой сборки
+        vec3 off;
+        if (kind < .7){
+          // прядь коротко уходит на свой бок шеи — ровно чтобы обогнуть её — и дальше просто падает вниз
+          float lat = sgn * (.085 + .055 * fract(aS.w * 11.)) * smoothstep(0., .32, u);
+          off = vec3((.16 + .2 * fract(aS.w * 7.3)) * u, (.1 - .95 * u + .18 * fract(aS.w * 3.1)), 0.) * aS.z + vec3(0., 0., lat);
+        } else {
+          float lat = (fract(aS.w * 11.) - .5) * .11 * smoothstep(0., .32, u);                                          // хвост устроен как грива, только падает отвесно
+          off = vec3((.06 + .12 * fract(aS.w * 7.3)) * u, (.04 - 1.15 * u), 0.) * aS.z + vec3(0., 0., lat);
+        }
+        float cu = 6.2832 * (u * (.55 + .75 * fract(aS.w * 13.7)) + fract(aS.w * 5.3) + t * .14);     // по пряди бежит длинная волна
+        return off + vec3(sin(cu), 0., cos(cu) * .5) * (.008 + .05 * u) * .24
+          + vec3(sin(t * 1.3 + aS.y + u * 5.), cos(t * 1.1 + aS.y * 1.3 + u * 4.), sin(t * .9 + aS.y * 1.7 + u * 6.)) * (.015 + .06 * u) * u; }
+      vec3 place(float u, float t){
+        vec3 off = curve(u, aW.z, t), qa = position + off, qb = position, nn = vec3(0., 1., 0.);
+        bend(qa, nn, aW.x, aW.y); bend(qb, nn, aW.x, aW.y);
+        vec3 q = mix(qb + off, qa, .45); q.y -= .3 * u * u * aS.z;
+        return uHP + vec3(q.x * uYaw.x + q.z * uYaw.y, q.y, -q.x * uYaw.y + q.z * uYaw.x) * 2.3; }
+      void main(){ float u = aS.x, t = uTime * (uFloat > 0. ? 1. : 0.);
+        vec3 w0 = place(u, t), w1 = place(min(1., u + .06), t);
+        vec3 T = normalize(w1 - w0 + vec3(1e-5)), V = normalize(cameraPosition - w0), N = normalize(cross(T, V));
+        vec3 w = w0 + N * aSide.x * (.07 - .05 * u) * smoothstep(0., .14, u);      // лента сходит в точку у корня, чтобы начало пряди не торчало                                                 // прядь сужается к кончику
+        vT = T; vWp = w; vTone = aSide.y; vU = aW.z > .7 ? u * .4 : u;      // у хвоста невидимый участок у корня длиннее — верх спрятан в крупе
+        vec4 mv = viewMatrix * vec4(w, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`.replace('BEND', `vec2 rot2(vec2 p, vec2 c, float a){ vec2 d = p - c; float cs = cos(a), sn = sin(a); return c + vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs); }
+      void bend(inout vec3 q, inout vec3 nn, float nw, float hd){
+        vec2 pv = vec2(-.55, 1.5); float tug = pow(max(0., sin(uTime * 1.9)), 10.) * uGraze, A = 1.83 * uGraze;
+        float a1 = (A + sin(uTime * .45) * .025 * uFloat - tug * .045) * smoothstep(0., .34, nw);
+        vec2 p1 = rot2(vec2(-1.02, 2.22), pv, A);
+        q.xy = rot2(q.xy, pv, a1); nn.xy = rot2(nn.xy, vec2(0.), a1);
+        q.xy = rot2(q.xy, p1, -A * hd); nn.xy = rot2(nn.xy, vec2(0.), -A * hd);
+        float ph = (1.3 * uGraze + tug * .1 + sin(uTime * .31) * .03 * uFloat) * hd;
+        q.yz = rot2(q.yz, vec2(p1.y, .12), ph); nn.yz = rot2(nn.yz, vec2(0.), ph);
+        float hy = .3 * hd;                                                                  // голова чуть повёрнута в сторону
+        q.xz = rot2(q.xz, vec2(-1.02, .14), hy); nn.xz = rot2(nn.xz, vec2(0.), hy); }`),
+    fragmentShader: `uniform float uFog, uDim, uThin; varying float vTone, vD, vU; varying vec3 vT, vWp;
+      void main(){ vec3 T = normalize(vT), L = normalize(vec3(-.5, .6, .62));
+        float tl = dot(T, L), diff = sqrt(max(0., 1. - tl * tl));
+        vec3 c = vec3(.72, .84, .99) * (.52 + .34 * diff) * (.9 + .2 * vTone);                                                // гребень светится ровно, как тело: прядей не видно
+        c = mix(c, vec3(.165, .185, .365), (1. - exp(-vD * uFog)) * .55);
+        gl_FragColor = vec4(c, .72 * (1. - uThin) * smoothstep(0., .17, vU)); }` });      // у корня прядь растворяется: её начало спрятано в теле
+  const mp2 = new THREE.Mesh(g2, m2); mp2.frustumCulled = false; mp2.renderOrder = 2; mp2.layers.enable(1); scene.add(mp2); }
+// золотые мини-фонарики в кронах: плавают среди листвы, горят всегда
+{ const a = [], per = Math.round(42 * (LOOK.trees >= 3 ? 1 : .5));
+  for (const [P, Lm, Rl] of forest.chunks){ const m = Rl.length; if (!m) continue;
+    for (let got = 0, tries = 0; got < per && tries < per * 4; tries++){ let best = -1, bl = -1;          // берём точки с края кроны: там фонарик виден
+      for (let q = 0; q < 6; q++){ const j = Math.floor(Math.random() * m); if (Rl[j] === 3 && Lm[j] > bl){ bl = Lm[j]; best = j; } }
+      if (best >= 0){ a.push(P[best * 3], P[best * 3 + 1], P[best * 3 + 2]); got++; } } }
+  glowPoints(a, .42, 0xffc45e, .95); }
+const flyMat = glowPoints(fly, .25, 0xffd39a, .15);      // светлячки: в темноте их почти нет
+const stars = []; for (let i = 0; i < 1400; i++){ const a = Math.random() * 6.283, r = Math.random() * 90;
+  stars.push(Math.cos(a) * r, 45 + Math.random() * 40, -40 + Math.sin(a) * r); }
+const starMat = { uniforms: { uA: { value: 0 } } };   // звёзд нет: небо чистое    // звёзды над кронами — видно в конце, когда смотришь вверх
+
+/* ---------- свечение лошади: её рисуем отдельно, размываем и прибавляем поверх сцены ---------- */
+const BLOOM = (() => {
+  const opt = { depthBuffer: true, stencilBuffer: false };
+  const rtA = new THREE.WebGLRenderTarget(2, 2, opt), rtB = new THREE.WebGLRenderTarget(2, 2, opt);
+  const tri = new THREE.BufferGeometry();
+  tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  const VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
+  const blur = new THREE.ShaderMaterial({ uniforms: { uT: { value: null }, uD: { value: new THREE.Vector2() } }, vertexShader: VS,
+    fragmentShader: `uniform sampler2D uT; uniform vec2 uD; varying vec2 vUv;
+      void main(){ vec4 s = texture2D(uT, vUv) * .227027;
+        s += (texture2D(uT, vUv + uD * 1.3846) + texture2D(uT, vUv - uD * 1.3846)) * .3162162;
+        s += (texture2D(uT, vUv + uD * 3.2308) + texture2D(uT, vUv - uD * 3.2308)) * .0702703;
+        gl_FragColor = s; }` });
+  const add = new THREE.ShaderMaterial({ uniforms: { uT: { value: rtA.texture }, uA: { value: 1 } }, vertexShader: VS,
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    fragmentShader: `uniform sampler2D uT; uniform float uA; varying vec2 vUv;
+      void main(){ vec4 t = texture2D(uT, vUv); gl_FragColor = vec4(t.rgb * t.a * uA, 1.); }` });
+  const sc = new THREE.Scene(), q = new THREE.Mesh(tri, blur), oc = new THREE.Camera();
+  q.frustumCulled = false; sc.add(q);
+  return {
+    size(w, h){ rtA.setSize(w, h); rtB.setSize(w, h); },
+    draw(k){
+      cam.layers.set(1); renderer.setRenderTarget(rtA); renderer.render(scene, cam); cam.layers.set(0);
+      q.material = blur;
+      blur.uniforms.uT.value = rtA.texture; blur.uniforms.uD.value.set(1 / rtA.width, 0);
+      renderer.setRenderTarget(rtB); renderer.render(sc, oc);
+      blur.uniforms.uT.value = rtB.texture; blur.uniforms.uD.value.set(0, 1 / rtA.height);
+      renderer.setRenderTarget(rtA); renderer.render(sc, oc);
+      renderer.setRenderTarget(null);
+      const ac = renderer.autoClear; renderer.autoClear = false;
+      q.material = add; add.uniforms.uT.value = rtA.texture; add.uniforms.uA.value = k; renderer.render(sc, oc);
+      q.material = blur;      // второй, широкий проход — мягкая фотографическая дымка
+      blur.uniforms.uT.value = rtA.texture; blur.uniforms.uD.value.set(3.4 / rtA.width, 0);
+      renderer.setRenderTarget(rtB); renderer.render(sc, oc);
+      blur.uniforms.uT.value = rtB.texture; blur.uniforms.uD.value.set(0, 3.4 / rtA.height);
+      renderer.setRenderTarget(rtA); renderer.render(sc, oc);
+      renderer.setRenderTarget(null);
+      q.material = add; add.uniforms.uA.value = k * .85; renderer.render(sc, oc);
+      renderer.autoClear = ac;
+    } };
+})();
+
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight;
+  cam.fov = innerWidth < innerHeight ? 78 : 62; cam.updateProjectionMatrix();
+  U.uPix.value = innerHeight * PR / (2 * Math.tan(cam.fov * Math.PI / 360)); portAsp.value = innerWidth / innerHeight;
+  BLOOM.size(Math.max(2, Math.round(innerWidth * PR / 3)), Math.max(2, Math.round(innerHeight * PR / 3))); }
+addEventListener('resize', resize); resize();
+
+/* ---------- скролл → место на пути, камера мягко догоняет ---------- */
+let target = 0, p = 0, mx = 0, my = 0, lx = 0, ly = 0, cy = 0, cp = 0;
+let frozen = false;      // пока открыта шторка с паролем, прогулка стоит на месте
+const ease = t => t * t * (3 - 2 * t);
+/* страница идёт частями: лес до лошади → пятно разрастается → лист с проектами → пятно сжимается → подъём в небо к контактам */
+const SEG = { walk: 0, fade: 0, work: 0, rise: 0 };
+let covered = false;
+function layout(){
+  const vh = innerHeight;
+  const pw = prjStage.parentNode.clientWidth, rw = resStage.parentNode.clientWidth;      // сцены масштабируются под ширину, как на текущем сайте
+  prjStage.style.transform = pw ? `scale(${pw / 1121})` : 'none';
+  resStage.style.transform = rw ? `scale(${rw / 1120})` : 'none';
+  SEG.walk = Math.round(vh * 5.2); SEG.fade = Math.round(vh * 1.5); SEG.rise = Math.round(vh * 1.7);
+  SEG.work = Math.max(0, workin.scrollHeight - vh) + Math.round(vh * .14);
+  track.style.height = (SEG.walk + SEG.fade * 2 + SEG.work + SEG.rise + vh) + 'px';
+  resTop = resSec.getBoundingClientRect().top - workin.getBoundingClientRect().top;
+  U.uFlat.value = innerWidth < 768 ? 1 : 0;
+}
+let resTop = 0, navSec = null; const navLinks = [...document.querySelectorAll('.site-header a[data-go]')], resSec = document.querySelector('.w-sec.res');
+function readScroll(){
+  if (frozen) return;
+  const y = scrollY, A = SEG.walk, B = A + SEG.fade, C = B + SEG.work, D = C + SEG.fade;
+  let v = 0, wy = 0;
+  if (y < A) target = HORSE_U * clamp(y / Math.max(1, A), 0, 1);
+  else if (y < B){ target = HORSE_U; v = (y - A) / SEG.fade; }
+  else if (y < C){ target = HORSE_U; v = 1; wy = y - B; }
+  else if (y < D){ target = HORSE_U; v = 1 - (y - C) / SEG.fade; wy = SEG.work; }
+  else target = HORSE_U + (1 - HORSE_U) * clamp((y - D) / Math.max(1, SEG.rise * .9), 0, 1);      // до неба доезжаем чуть раньше конца страницы: на телефоне панели браузера съедают хвост прокрутки
+  const e = clamp(v, 0, 1), wo = clamp((e - .82) / .18, 0, 1);
+  portT = e;
+  work.style.opacity = wo; work.classList.toggle('on', wo > .002); work.classList.toggle('full', wo > .985);
+  { const sec = y >= B - 4 && y < C + 4 ? (wy > resTop - innerHeight * .45 ? 'res' : 'prj') : '';
+    if (sec !== navSec){ navSec = sec; navLinks.forEach(a => a.classList.toggle('on', a.dataset.go === sec)); } }
+  headEl.classList.toggle('onwork', e > .6);      // шапка переключается на тёмный текст, пока экран ещё заливает светом
+  verBtn.classList.toggle('onwork', e > .6);
+  workin.style.transform = `translate3d(0,${-Math.round(wy)}px,0)`;
+  covered = wo > .995;      // лес под листом не рисуем
+}
+addEventListener('scroll', readScroll, { passive: true });
+addEventListener('resize', () => { layout(); readScroll(); });
+addEventListener('load', () => { layout(); readScroll(); });
+layout(); readScroll();
+let yaw = 0, pitch = 0, drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5;
+  if (!drag) return;
+  yaw = clamp(drag.yaw - (e.clientX - drag.x) / innerWidth * 2.4, -1.3, 1.3);
+  if (e.pointerType === 'mouse') pitch = clamp(drag.pitch + (e.clientY - drag.y) / innerHeight * 1.2, -.45, .5);
+});
+addEventListener('pointerup', () => { drag = null; });
+
+function sample(u){
+  let i = 0; while (i < PATH.length - 2 && u > PATH[i + 1].at) i++;
+  const a = PATH[i], b = PATH[i + 1], t = ease(clamp((u - a.at) / (b.at - a.at), 0, 1));
+  const L = (k, j) => a[k][j] + (b[k][j] - a[k][j]) * t;
+  return { pos: [L('pos', 0), L('pos', 1), L('pos', 2)], look: [L('look', 0), L('look', 1), L('look', 2)] };
+}
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (RM) U.uWind.value = .2;
+const look = new THREE.Vector3();
+
+let prev = performance.now();
+function frame(now){
+  if (VER.paused){ requestAnimationFrame(frame); return; }
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now; const t = now / 1000;
+  U.uTime.value = t;
+  lamps.forEach((l, i) => { if (p > l.u - .035){ l.lit = Math.min(1, l.lit + dt * .7); }    // фонарь зажигается и дальше горит
+    U.uLamps.value[i].set(l.x, l.y, l.z, l.lit);
+    const fl = .85 + .15 * Math.sin(t * 9 + i) * Math.sin(t * 3.3);
+    l.core.uniforms.uA.value = .25 + .9 * l.lit * fl; l.halo.uniforms.uA.value = .5 * l.lit * fl; });
+  const light = lamps.reduce((s, l) => s + l.lit, 0) / lamps.length;
+  U.uLight.value = light; U.uEnd.value = clamp((p - .66) / .2, 0, 1); U.uThin.value = clamp((p - .885) / .085, 0, 1);
+  flyMat.uniforms.uA.value = .15 + .8 * Math.max(light, U.uEnd.value);
+  starMat.uniforms.uA.value = .03 + .12 * U.uEnd.value;
+  p += (target - p) * Math.min(1, dt * 2.2);
+  lx += (mx - lx) * dt * 2; ly += (my - ly) * dt * 2;
+  const s = sample(p);
+  const walk = RM ? 0 : Math.min(1, Math.abs(target - p) * 40);
+  const breathe = RM ? 0 : Math.sin(t * .8) * .025;
+  cam.position.set(s.pos[0] + Math.sin(t * 1.7) * .03 * walk, s.pos[1] + breathe + Math.abs(Math.sin(t * 3.4)) * .04 * walk, s.pos[2]);
+  if (!drag && Math.abs(target - p) > .002){ yaw *= Math.pow(.5, dt); pitch *= Math.pow(.5, dt); }
+  cy += (yaw - cy) * Math.min(1, dt * 6); cp += (pitch - cp) * Math.min(1, dt * 6);
+  const dx = s.look[0] - cam.position.x, dz = s.look[2] - cam.position.z, dy = s.look[1] - cam.position.y;
+  const c = Math.cos(cy), sn = Math.sin(cy), rx = dx * c - dz * sn, rz = dx * sn + dz * c;
+  const hl = Math.hypot(rx, rz);
+  look.set(cam.position.x + rx + lx * 2, cam.position.y + dy + Math.tan(cp) * hl - ly * 1.5, cam.position.z + rz);
+  cam.lookAt(look);
+  pmFade += ((pmOpen ? 0 : 1) - pmFade) * Math.min(1, dt * 4); PORT.value = portT * pmFade;
+  horseGlow.uniforms.uA.value = .05 + .16 * clamp((p - .62) / .25, 0, 1);
+  sky.position.copy(cam.position); skyMat.uniforms.uCam.value.copy(cam.position);
+  LD.set(1);      // первый кадр готов — загрузка закончена, даже если страница открылась сразу на листе с проектами
+  if (!covered){ renderer.render(scene, cam); BLOOM.draw(.4 * (1 - U.uThin.value) * (1 - .5 * clamp((p - .6) / .26, 0, 1))); }      // ореол вокруг призрака
+
+  const ho = clamp(1 - p / .06, 0, 1); hero.style.opacity = ho; hero.style.visibility = ho < .03 ? 'hidden' : 'visible';
+  const co = clamp((p - .93) / .05, 0, 1);      // контакты проявляются в небе, в самом конце пути
+  contacts.style.opacity = co; contacts.style.visibility = co > .01 ? 'visible' : 'hidden'; contacts.classList.toggle('on', co > .2);
+  headEl.classList.toggle('gone', co > .12);
+  U.uDim.value = 1 - .62 * clamp((p - .6) / .24, 0, 1); U.uHero.value = ho;      // у поляны лес и трава гаснут: остаётся только призрак
+  U.uGraze.value = 0;      // голова поднята: лошадь смотрит на зрителя
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* травинки из результатов: те же кривые, но выложенные кружочками, как точки в кронах */
+const STEMS = {"s01":["0 0 298.139 140.543",["M297.639 140.543C297.639 99.4224 185.139 -41.007 0.138903 12.493"]],"s02":["0 0 45.7704 107.118",["M0.499987 107.114C0.83332 60.9478 7.02897 -19.6173 45.5 5.11445"]],"s03":["0 0 217.641 149.609",["M0.477303 149.46C21.644 81.6266 40.2773 -44.6403 217.477 16.9597"]],"s04":["0 0 197.304 111.053",["M0.477303 110.904C21.644 43.0703 86.9773 -55.1216 196.977 39.8767"]],"s05":["0 0 18.0826 271.85",["M17.5833 271.822C14.9166 223.322 -4.61957 7.92207 1.78043 0.322068"]],"s06":["0 0 127.109 266.988",["M0.499701 266.97C3.4997 180.304 17.4997 5.77045 49.4997 0.97045C89.4997 -5.02955 77.9997 48.5372 127 37.5372"]],"s07":["0 0 64.7362 380.903",["M57.0724 380.784C79.4057 289.951 44.2496 155.284 23.5729 113.784C2.46012 71.4087 -2.6498 7.28409 2.18352 0.284095"]],"s08":["0 0 330.609 316.076",["M322.294 316.002C331.296 256.001 345.133 113.224 280.796 55.0015C196.192 -21.5609 -21.5635 6.13734 2.29387 2.50192"]],"s09":["0 0 117.504 42.4833",["M0.931319 42.4443C-4.06878 -21.5543 35.7976 22.1406 48.4324 25.4456C80.9297 33.9461 93.6568 4.07921 117.43 0.49441"]],"s10":["0 0 10.8643 195.59",["M2.15702 195.556C2.15702 195.556 -1.57126 142.326 2.15702 108.556C3.89366 92.8255 6.90794 84.2847 8.65702 68.5558C12.4984 34.012 8.65702 0.0557513 8.65702 0.0557513"]],"s11":["0 0 10.8643 195.59",["M2.15702 195.556C2.15702 195.556 -1.57126 142.326 2.15702 108.556C3.89366 92.8255 6.90794 84.2847 8.65702 68.5558C12.4984 34.012 8.65702 0.0557513 8.65702 0.0557513"]],"s12":["0 0 77.4761 212.219",["M0.458022 212.018C10.4252 189.254 31.7814 157.336 44.958 125.018C67.4753 69.7912 77.4627 13.8967 76.958 0.0181698"]],"s13":["0 0 20.1497 216.114",["M2.15702 216.079C2.15702 216.079 -1.57126 162.85 2.15702 129.079C3.89366 113.349 5.17427 100.985 6.70736 88.5794C11.1563 52.5794 19.6563 0.0793541 19.6563 0.0793541"]],"s16":["0 0 9.9985 256.039",["M9.4985 256.039C9.4985 219.705 9.4985 143.939 9.4985 131.539C9.4985 119.139 3.4985 38.7053 0.498502 0.0386769"]],"s17":["0 0 94.5 78.7141",["M94 78.7141C94 42.3808 89.0712 21.1744 80 12.7201C50.5 -14.7738 23.5 12.7176 3.38453e-05 12.7192"]],"s18":["0 0 51.2575 95.0973",["M50.9603 94.6953C15.7936 68.6953 6.06029 13.3953 0.460291 0.195275"]],"s19":["0 0 98.6394 337.335",["M10.1783 337.197C10.1783 337.197 -11.5975 261.751 10.1783 222.697C25.5116 195.197 72.9615 145.753 82.6798 129.697C94.1798 110.697 90.6814 17.6969 98.1798 0.196925"]],"s20":["0 0 94.6394 340.335",["M10.1783 340.197C10.1783 340.197 -11.5975 264.751 10.1783 225.697C25.5116 198.197 40.1295 126.787 45.1798 106.197C51.6798 79.6969 86.6814 17.6969 94.1798 0.196925"]]};
+const SROW = [["s01",218.5,273,297.5,140.04,0],["s02",600,306.39,45,106.61,0],["s03",623,263.54,217,148.96,0],["s04",363,302,196.5,110.4,1],["s05",562.22,142,17.08,271.5,0],["s06",716,822.96,126.5,266.47,0],["s07",634.82,709,63.74,380.5,0],["s08",341.68,774,329.63,315.5,0],["s09",706.07,1047.5,116.93,41.95,0],["s10",156.84,1534,9.86,195.5,0],["s11",773.29,1537,9.86,195.5,1],["s12",774.5,1390,76.52,212,0],["s13",186,1514,19.16,216,1],["s16",129,1474,9,256,0],["s17",624,1654.78,94,78.21,0],["s18",85,1466.5,50.5,94.5,0],["s19",175.32,1393,97.68,337,0],["s20",671,1393,93.68,340,1]];
+const SDOT = [[560,127],[844,275],[203,280],[634,695],[844,851],[326,770],[76,1486],[272,1413],[846,1409],[662,1413]];
+{ const stage = document.getElementById('resstage'), NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+  svg.style.position = 'absolute'; document.body.appendChild(svg);
+  const pe = document.createElementNS(NS, 'path'); svg.appendChild(pe);
+  const anim = () => `animation-duration:${(1.7 + Math.random() * 2.3).toFixed(2)}s;animation-delay:${(-Math.random() * 8).toFixed(2)}s`;
+  for (const [id, L, T, W, H, fl] of SROW){ const [vx, vy, vw, vh] = STEMS[id][0].split(' ').map(Number);
+    const box = document.createElement('div'); box.className = 'stem';
+    const col = +id.slice(1) <= 5 ? '#a63fb5' : +id.slice(1) <= 9 ? '#6f9f22' : '#1a93c9';      // цвет блока, к которому тянется травинка
+    box.style.cssText = `left:${L}px;top:${T}px;width:${W}px;height:${H}px;color:${col}`;
+    for (const d of STEMS[id][1]){ pe.setAttribute('d', d); const len = pe.getTotalLength();
+      const n = Math.max(2, Math.round(len * (W / vw + H / vh) / 2 / 5.5));
+      for (let i = 0; i <= n; i++){ const q = pe.getPointAtLength(len * i / n);
+        let x = (q.x - vx) / vw * W; const y = (q.y - vy) / vh * H; if (fl) x = W - x;
+        const b = document.createElement('i'); b.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;${anim()}`;
+        box.appendChild(b); } }
+    stage.appendChild(box); }
+  svg.remove(); }
+
+const head = document.getElementById('head');
+// клик по имени возвращает в начало пути
+document.getElementById('tohome').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+/* что делает лес при смене версии: открытая шторка и меню закрываются */
+VER.on(v => { if (v){ if (pmOpen) closePm(); setMenu(false); } else readScroll(); });
+const burger = document.getElementById('burger');
+const setMenu = on => { head.classList.toggle('menu', on); document.documentElement.classList.toggle('menuopen', on); burger.setAttribute('aria-expanded', on); };
+burger.addEventListener('click', () => setMenu(!head.classList.contains('menu')));
+head.querySelectorAll('.site-header__menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+/* ---------- шторка с паролем: логика и вид перенесены из PasswordModal.vue ---------- */
+const pm = document.getElementById('pm'), pmCard = pm.querySelector('.password-modal__card'), pmTop = pm.querySelector('.password-modal__topbar');
+const pmInput = pm.querySelector('.password-modal__native-input'), pmPill = pm.querySelector('.password-modal__pill');
+const pmSlots = [...pm.querySelectorAll('.password-modal__slot')], pmErr = pm.querySelector('.password-modal__error');
+let digits = '', pmError = false, pmFocused = false, debounce = 0, lockedY = 0, pmOpen = false, pmTimer = 0, meltId = 0;
+const isDesk = () => matchMedia('(min-width: 768px)').matches;
+function pmRender(){
+  pmSlots.forEach((s, i) => { s.innerHTML = digits.length > i ? `<span class="password-modal__digit">${digits[i]}</span>`
+    : pmFocused && digits.length === i ? '<span class="password-modal__caret"></span>' : '<span class="password-modal__dot"></span>'; });
+  pmPill.classList.toggle('password-modal__pill--error', pmError); pmErr.hidden = !pmError;
+}
+function validate(){ clearTimeout(debounce); pmError = true; pmRender(); }      // настоящего пароля пока нет: любая попытка не подходит
+pmInput.addEventListener('input', e => { digits = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = digits; pmError = false;
+  clearTimeout(debounce); if (digits.length === 4) debounce = setTimeout(validate, 500); pmRender(); });
+pmInput.addEventListener('focus', () => { pmFocused = true; pmRender(); });
+pmInput.addEventListener('blur', () => { pmFocused = false; clearTimeout(debounce); if (digits.length === 4) validate(); else pmRender(); });
+pmInput.addEventListener('keydown', e => { if (e.key === 'Enter') validate(); });
+const MELT_IN = [[0, [60, 60, 0, 0]], [.15, [0, 220, 70, 140]], [.4, [200, 0, 140, 40]], [.7, [40, 160, 20, 110]], [1, [60, 60, 0, 0]]];
+const MELT_OUT = [[0, [60, 60, 0, 0]], [.2, [200, 20, 120, 35]], [.55, [20, 210, 40, 140]], [1, [60, 60, 0, 0]]];
+function melt(stops, dur){
+  cancelAnimationFrame(meltId); const start = performance.now();
+  const tick = now => { const t = Math.min((now - start) / dur, 1), e = 1 - (1 - t) * (1 - t); let rr = stops[stops.length - 1][1];
+    for (let i = 0; i < stops.length - 1; i++){ const [t0, a] = stops[i], [t1, b] = stops[i + 1]; if (e <= t1){ const l = t1 === t0 ? 1 : (e - t0) / (t1 - t0); rr = a.map((v, j) => v + (b[j] - v) * l); break; } }
+    pmCard.style.borderRadius = rr.map(v => v.toFixed(1) + 'px').join(' '); pmTop.style.borderRadius = `${rr[0].toFixed(1)}px ${rr[1].toFixed(1)}px 0 0`;
+    if (t < 1) meltId = requestAnimationFrame(tick); else { pmCard.style.borderRadius = ''; pmTop.style.borderRadius = ''; } };
+  meltId = requestAnimationFrame(tick);
+}
+function openPm(){
+  if (pmOpen) return; pmOpen = true; clearTimeout(pmTimer);
+  frozen = true; covered = false; document.body.classList.add('pmopen');
+  lockedY = scrollY; Object.assign(document.body.style, { position: 'fixed', top: `-${lockedY}px`, left: '0', right: '0' });
+  digits = ''; pmError = false; pmFocused = false; pmInput.value = ''; pmRender();
+  pm.hidden = false; pm.classList.remove('pm-out'); pm.classList.add('pm-in', 'pm-from'); void pm.offsetWidth; pm.classList.remove('pm-from');
+  pmInput.focus({ preventScroll: true });
+  if (isDesk() && !RM) melt(MELT_IN, 450);
+  pmTimer = setTimeout(() => pm.classList.remove('pm-in'), isDesk() ? 450 : 200);
+}
+function closePm(){
+  if (!pmOpen) return; pmOpen = false; clearTimeout(pmTimer); clearTimeout(debounce); document.body.classList.remove('pmopen');
+  pm.classList.remove('pm-in'); pm.classList.add('pm-out', 'pm-from');
+  if (isDesk() && !RM) melt(MELT_OUT, 250);
+  pmTimer = setTimeout(() => { pm.hidden = true; pm.classList.remove('pm-out', 'pm-from');
+    Object.assign(document.body.style, { position: '', top: '', left: '', right: '' }); scrollTo(0, lockedY); frozen = false; readScroll(); }, isDesk() ? 250 : 150);
+}
+pm.querySelector('.password-modal__backdrop').addEventListener('click', closePm);
+pm.querySelector('.password-modal__close').addEventListener('click', closePm);
+pm.addEventListener('keydown', e => { if (e.key === 'Escape') closePm(); });
+document.querySelectorAll('.proj').forEach(el => { el.addEventListener('click', openPm);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPm(); } }); });
+</script>
+</body>
+</html>

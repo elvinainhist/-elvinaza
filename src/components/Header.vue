@@ -75,7 +75,7 @@ const navRippleCv = createHoverRipple('nav-ripple-displacement-cv', 'nav-ripple-
         <ul class="site-header__social">
           <li>
             <a
-              href="https://www.linkedin.com/in/elvina-zakharova-25a563173?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+              href="https://www.linkedin.com/in/elvina-zakharova-25a563173"
               target="_blank"
               rel="noopener"
               class="site-header__link"
@@ -161,7 +161,7 @@ const navRippleCv = createHoverRipple('nav-ripple-displacement-cv', 'nav-ripple-
         <ul class="site-header__mobile-menu-links">
           <li>
             <a
-              href="https://www.linkedin.com/in/elvina-zakharova-25a563173?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+              href="https://www.linkedin.com/in/elvina-zakharova-25a563173"
               target="_blank"
               rel="noopener"
               class="site-header__link"
