@@ -72,7 +72,6 @@ html.calm body .ver:hover{opacity:1}
 html.calm .site-header{z-index:46;opacity:1!important;pointer-events:auto;background:#0e0e0e;color:#fff;border-bottom-color:#fff}
 html.calm .site-header a,html.calm .site-header__name{color:#fff}
 html.calm .site-header a.site-header__cv{background:#fff;color:#0e0e0e}
-html.calm .site-header a.on{text-decoration:none}
 html.calm .site-header__burger i{background:#fff}
 html.calm .site-header.menu,html.calm .site-header.menu .site-header__menu{background:#0e0e0e}
 html.calm.classic-modal .site-header,html.calm.classic-modal body .ver{opacity:0!important;pointer-events:none}
@@ -98,7 +97,6 @@ html.calm.classic-modal .site-header,html.calm.classic-modal body .ver{opacity:0
 .site-header.onwork .site-header__burger i{background:#0e0e0e}
 .site-header__name{justify-self:start;text-align:left;margin:0;padding:14px 14px 14px 0;border:0;background:none;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
 .site-header__nav{display:flex}
-.site-header a.on{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}      /* подчёркнут раздел, где ты сейчас */
 .site-header__social{display:flex}
 .site-header a{display:block;padding:14px;color:#fff;text-decoration:none}
 .site-header a:focus-visible,.contacts a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
@@ -210,7 +208,10 @@ p.met__d.solo{position:absolute}
   .site-header.menu .site-header__menu a.site-header__cv{justify-content:center;margin-top:auto;padding:17px;background:#fff;color:#0e0e0e;font-size:16px}
   html.menuopen{overflow:hidden}
   .ver{display:none}
-  .site-header.menu .site-header__menu button.site-header__ver{display:block;margin:32px auto 0;padding:15px;border:0;background:none;color:#fff;font:inherit;font-size:20px;text-transform:uppercase;cursor:pointer}
+  .site-header.menu .site-header__menu button.site-header__ver{display:flex;align-items:center;justify-content:center;gap:14px;margin:32px auto 0;padding:15px;border:0;background:none;color:#fff;font:inherit;font-size:20px;text-transform:uppercase;cursor:pointer}
+  .site-header__ver .ver__sw{width:42px;height:22px}
+  .site-header__ver .ver__sw i{left:3px;top:3px;width:14px;height:14px}
+  .site-header__ver[aria-checked="true"]>.ver__sw i{transform:translateX(20px)}
   .site-header.gone{opacity:1;pointer-events:auto}      /* на телефоне шапка остаётся и в конце */
   /* телефон. шрифты: раздел 40 · название и цифра 24 · подпись капсом 13 · описание 15 · тег 12
      отступы: 8 · 12 · 16 · 24 · 56 */
@@ -355,7 +356,7 @@ p.met__d.solo{position:absolute}
   <nav class="site-header__social"><a href="https://www.linkedin.com/in/elvina-zakharova-25a563173" target="_blank" rel="noopener">LinkedIn</a><a href="https://t.me/elvinaza" target="_blank" rel="noopener">Telegram</a></nav>
   <a class="site-header__cv" href="zakharova-elvina-cv.pdf" target="_blank" rel="noopener"><span class="tw">Скачать CV</span></a>
   <button type="button" class="site-header__burger" id="burger" aria-label="Меню" aria-expanded="false"><i></i><i></i><i></i></button>
-  <div class="site-header__menu"><a href="#projects" data-go="prj">Проекты</a><a href="https://www.linkedin.com/in/elvina-zakharova-25a563173" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:elvinainhist@gmail.com">E-mail</a><a href="https://t.me/elvinaza" target="_blank" rel="noopener">Telegram</a><button type="button" class="site-header__ver" id="verm">Без прогулки</button><a class="site-header__cv" href="zakharova-elvina-cv.pdf" target="_blank" rel="noopener"><span class="tw">Скачать CV</span></a></div>
+  <div class="site-header__menu"><a href="#projects" data-go="prj">Проекты</a><a href="https://www.linkedin.com/in/elvina-zakharova-25a563173" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:elvinainhist@gmail.com">E-mail</a><a href="https://t.me/elvinaza" target="_blank" rel="noopener">Telegram</a><button type="button" class="site-header__ver" id="verm" role="switch" aria-checked="true"><span>Прогулка</span><span class="ver__sw"><i></i></span></button><a class="site-header__cv" href="zakharova-elvina-cv.pdf" target="_blank" rel="noopener"><span class="tw">Скачать CV</span></a></div>
 </header>
 
 <div class="hero" id="hero">
@@ -507,7 +508,7 @@ const VER = (() => {
   let calm = false, paused = false, loaded = false, loading = false, pauseT = 0, waiters = [], fromTop = false;
   const nogl = (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return true; } })();
   const under = () => [...document.body.children].filter(e => e !== fr && e !== btn && e !== hd && e.tagName !== 'SCRIPT');
-  const mark = v => { btn.setAttribute('aria-checked', String(!v)); btnM.textContent = v ? 'Прогуляться' : 'Без прогулки'; };      // на компьютере тумблер «Прогулка», в меню телефона — пункт с названием действия
+  const mark = v => [btn, btnM].forEach(b => b.setAttribute('aria-checked', String(!v)));      // тумблер «Прогулка»: вкл — лес
   const post = m => { try { fr.contentWindow.postMessage(m, '*'); } catch (e) {} };
   const menu = on => { hd.classList.toggle('menu', on); root.classList.toggle('menuopen', on); document.getElementById('burger').setAttribute('aria-expanded', on); };
   function show(v){
@@ -1072,7 +1073,7 @@ function layout(){
   resTop = resSec.getBoundingClientRect().top - workin.getBoundingClientRect().top;
   U.uFlat.value = innerWidth < 768 ? 1 : 0;
 }
-let resTop = 0, navSec = null; const navLinks = [...document.querySelectorAll('.site-header a[data-go]')], resSec = document.querySelector('.w-sec.res');
+let resTop = 0; const navLinks = [...document.querySelectorAll('.site-header a[data-go]')], resSec = document.querySelector('.w-sec.res');
 function readScroll(){
   if (frozen) return;
   const y = scrollY, A = SEG.walk, B = A + SEG.fade, C = B + SEG.work, D = C + SEG.fade;
@@ -1085,8 +1086,6 @@ function readScroll(){
   const e = clamp(v, 0, 1), wo = clamp((e - .82) / .18, 0, 1);
   portT = e;
   work.style.opacity = wo; work.classList.toggle('on', wo > .002); work.classList.toggle('full', wo > .985);
-  { const sec = y >= B - 4 && y < C + 4 ? (wy > resTop - innerHeight * .45 ? 'res' : 'prj') : '';
-    if (sec !== navSec){ navSec = sec; navLinks.forEach(a => a.classList.toggle('on', a.dataset.go === sec)); } }
   headEl.classList.toggle('onwork', e > .6);      // шапка переключается на тёмный текст, пока экран ещё заливает светом
   verBtn.classList.toggle('onwork', e > .6);
   workin.style.transform = `translate3d(0,${-Math.round(wy)}px,0)`;
@@ -1183,6 +1182,24 @@ const SDOT = [[560,127],[844,275],[203,280],[634,695],[844,851],[326,770],[76,14
 const head = document.getElementById('head');
 // клик по имени возвращает в начало пути
 document.getElementById('tohome').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+/* плавная прокрутка к месту: цель пересчитывается на каждом кадре — на телефоне панели браузера по дороге меняют высоту экрана,
+   и заранее посчитанная точка оказывалась не там. Любое касание или колесо прокрутку отменяет */
+let glideRaf = 0;
+function glideTo(getTop){
+  cancelAnimationFrame(glideRaf);
+  if (RM){ scrollTo({ top: getTop(), behavior: 'instant' }); return; }
+  const y0 = scrollY, t0 = performance.now(), dur = Math.min(1700, 600 + Math.abs(getTop() - y0) * .14);
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    scrollTo({ top: y0 + (getTop() - y0) * e, behavior: 'instant' });
+    glideRaf = k < 1 ? requestAnimationFrame(step) : 0; };
+  glideRaf = requestAnimationFrame(step);
+}
+['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, () => { if (glideRaf){ cancelAnimationFrame(glideRaf); glideRaf = 0; } }, { passive: true }));
+const projectsTop = () => SEG.walk + SEG.fade + 8;
+// «Проекты» в шапке и в меню, и конец ручки ковша — все ведут к началу проектов
+document.getElementById('toprojects').addEventListener('click', () => glideTo(projectsTop));
+navLinks.forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMenu(false); glideTo(projectsTop); }));
+
 /* что делает лес при смене версии: открытая шторка и меню закрываются */
 VER.on(v => { if (v){ if (pmOpen) closePm(); setMenu(false); } else readScroll(); });
 const burger = document.getElementById('burger');
